@@ -31,6 +31,7 @@ export const site = {
   location: 'Remote · Worldwide',
   nav: [
     { id: 'home', label: 'Home' },
+    { id: 'story', label: 'Intro' },
     { id: 'about', label: 'About' },
     { id: 'skills', label: 'Skills' },
     { id: 'systems', label: 'Systems' },
@@ -792,11 +793,6 @@ export const voiceTour = {
   pitch: 0.92,
   segments: [
     {
-      section: 'home',
-      label: 'Hello',
-      text: `Hi, I'm ${site.name}, ${lowerFirst(site.positioning)} Let me show you my work.`,
-    },
-    {
       section: 'projects',
       label: 'My work',
       text: `Here's what I'm building: ${listOf(products.map((p) => p.title))}. ${
@@ -832,3 +828,73 @@ export const voiceTour = {
     },
   ] as VoiceSegment[],
 }
+
+/* ------------------------------------------------------------------ */
+/* Intro story — the pinned, scroll-driven introduction                */
+/* ------------------------------------------------------------------ */
+
+export type StoryChapter = {
+  id: string
+  /** Small label above the title and on the progress rail. */
+  kicker: string
+  /** Huge outlined word drifting behind the chapter. */
+  ghost: string
+  title: string
+  body: string
+  /** What the lightning says. Defaults to `title` + `body`. */
+  voice?: string
+  stats?: { value: number; suffix?: string; label: string }[]
+  cta?: boolean
+}
+
+/**
+ * ── THE INTRO STORY ──────────────────────────────────────────────────
+ * One chapter per screen of scrolling. The lightning narrates each chapter
+ * as it arrives. Text is drawn from the content above.
+ */
+export const introStory: StoryChapter[] = [
+  {
+    id: 'hello',
+    kicker: 'Hello',
+    ghost: 'HELLO',
+    title: `I'm ${site.name}.`,
+    body: site.positioning,
+    voice: `Hi, I'm ${site.name}, ${lowerFirst(site.positioning)}`,
+  },
+  {
+    id: 'craft',
+    kicker: 'What I do',
+    ghost: 'SYSTEMS',
+    title: 'I turn workflows into systems.',
+    body: `${about.intro} ${about.specialties}`,
+  },
+  {
+    id: 'mindset',
+    kicker: 'How I think',
+    ghost: 'LOGIC',
+    title: 'Business first. Then code.',
+    body: about.philosophy,
+  },
+  {
+    id: 'work',
+    kicker: 'My work',
+    ghost: 'WORK',
+    title: 'Real systems. Real operations.',
+    body: `I've shipped ${listOf(enterpriseSystems.slice(0, 4).map((s) => s.shortTitle))}, and more, while building ${listOf(
+      products.filter((p) => p.featured).map((p) => p.title),
+    )}.`,
+    stats: [
+      { value: enterpriseSystems.length, label: 'Enterprise systems' },
+      { value: products.length, label: 'Products in motion' },
+      { value: skillGroups.reduce((n, g) => n + g.items.length, 0), label: 'Core technologies' },
+    ],
+  },
+  {
+    id: 'spark',
+    kicker: "Let's build",
+    ghost: 'SPARK',
+    title: 'Now let me show you my work.',
+    body: "Have something complex to build? Let's turn your next business challenge into a powerful software solution.",
+    cta: true,
+  },
+]

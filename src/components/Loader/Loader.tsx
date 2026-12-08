@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Zap } from 'lucide-react'
 import { setSoundEnabled, thunder, zap } from '../../lib/electricSound'
 import { unlockSpeech } from '../../lib/voice'
-import { startTour } from '../Voice/LightningNarrator'
+import { startTour } from '../../lib/narration'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
 
 const EASE = [0.22, 1, 0.36, 1] as const

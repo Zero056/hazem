@@ -208,6 +208,42 @@ export function zap(power = 1) {
   boom.stop(t + 2.4)
 }
 
+/** An airy charge-up swoosh for scene transitions. */
+export function whoosh(power = 0.6) {
+  if (!enabled) return
+  const c = audio()
+  if (!c || !master) return
+  const t = c.currentTime
+  const src = noise(noiseBuffer, c)
+  const band = c.createBiquadFilter()
+  band.type = 'bandpass'
+  band.Q.value = 1.4
+  band.frequency.setValueAtTime(380, t)
+  band.frequency.exponentialRampToValueAtTime(3800, t + 0.42)
+  band.frequency.exponentialRampToValueAtTime(1200, t + 0.7)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(0.16 * power, t + 0.32)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72)
+
+  // A soft tonal rise underneath, like a capacitor charging.
+  const osc = c.createOscillator()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(140, t)
+  osc.frequency.exponentialRampToValueAtTime(520, t + 0.45)
+  const og = c.createGain()
+  og.gain.setValueAtTime(0.0001, t)
+  og.gain.exponentialRampToValueAtTime(0.05 * power, t + 0.3)
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5)
+
+  src.connect(band).connect(g).connect(master)
+  osc.connect(og).connect(master)
+  src.start(t, Math.random())
+  src.stop(t + 0.8)
+  osc.start(t)
+  osc.stop(t + 0.55)
+}
+
 /** A distant, rolling thunder. */
 export function thunder(power = 0.6) {
   if (!enabled) return

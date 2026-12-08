@@ -5,6 +5,7 @@ import Cursor from './components/Cursor/Cursor'
 import Loader from './components/Loader/Loader'
 import Navbar from './components/Navbar/Navbar'
 import Hero from './components/Hero/Hero'
+import IntroStory from './components/Story/IntroStory'
 import About from './components/About/About'
 import Skills from './components/Skills/Skills'
 import Enterprise from './components/Enterprise/Enterprise'
@@ -60,6 +61,7 @@ export default function App() {
 
       <main id="main">
         <Hero ready={introDone} />
+        <IntroStory />
         <About />
         <Skills />
         <Enterprise />

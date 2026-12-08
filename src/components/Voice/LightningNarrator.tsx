@@ -17,6 +17,7 @@ import {
 } from '../../lib/electricSound'
 import { cancelSpeech, chunkText, initVoices, isSpeaking, speakChunk, ttsSupported, unlockSpeech } from '../../lib/voice'
 import { strike, type SpeakRequest } from '../Electric/ElectricLayer'
+import { claim, onPulse, onStoryPlaying, registerStopper, release, startTour, stopStory } from '../../lib/narration'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const ORB_CANVAS = 240
@@ -28,10 +29,6 @@ type Caption = { label: string; sentences: string[] }
 const segments = voiceTour.segments
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 
-/** Start the guided tour from anywhere (e.g. the intro's "Power on" button). */
-export function startTour() {
-  window.dispatchEvent(new Event('hazem:tour'))
-}
 
 /**
  * The lightning narrator: a charged orb that speaks.
@@ -62,6 +59,8 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
 
   useEffect(() => initVoices(voiceTour.preferredVoices), [])
   useEffect(() => onSoundChange(setSound), [])
+  const [storyPlaying, setStoryPlaying] = useState(false)
+  useEffect(() => onStoryPlaying(setStoryPlaying), [])
 
   /* ---------- energy: the orb's visible "voice" ---------- */
 
@@ -163,6 +162,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
   }, [])
 
   const begin = useCallback(() => {
+    claim('narrator')
     halt()
     unlockSpeech()
     ensureSound()
@@ -284,6 +284,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
       if (!alive()) return
       stopHum()
       thunder(0.3)
+      release('narrator')
       tourActiveRef.current = false
       tourPosRef.current = { seg: 0, sent: 0 }
       setStatus('idle')
@@ -326,6 +327,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
         restoreTourCaption()
         setStatus('paused')
       } else {
+        release('narrator')
         await wait(900)
         if (alive()) setStatus('idle')
       }
@@ -336,14 +338,17 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
   // Events from the rest of the page.
   useEffect(() => {
     const onSpeak = (event: Event) => void playSnippet((event as CustomEvent<SpeakRequest>).detail)
-    const onTour = () => void playTour(0, 0)
+    // The intro story finished: carry on through the work.
+    const onContinue = () => void playTour(0, 0)
+    const onPulseIn = onPulse(pulse)
     window.addEventListener('hazem:speak', onSpeak)
-    window.addEventListener('hazem:tour', onTour)
+    window.addEventListener('hazem:tour-continue', onContinue)
     return () => {
+      onPulseIn()
       window.removeEventListener('hazem:speak', onSpeak)
-      window.removeEventListener('hazem:tour', onTour)
+      window.removeEventListener('hazem:tour-continue', onContinue)
     }
-  }, [playSnippet, playTour])
+  }, [playSnippet, playTour, pulse])
 
   useEffect(() => () => halt(), [halt])
 
@@ -351,6 +356,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
 
   const pause = () => {
     halt()
+    release('narrator')
     if (tourActiveRef.current) {
       restoreTourCaption()
       setStatus('paused')
@@ -361,6 +367,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
 
   const stop = () => {
     halt()
+    release('narrator')
     tourActiveRef.current = false
     tourPosRef.current = { seg: 0, sent: 0 }
     setStatus('idle')
@@ -375,10 +382,16 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
     else void playTour(target, 0)
   }
 
+  // When the intro story takes the microphone, quietly step aside.
+  const pauseRef = useRef(pause)
+  pauseRef.current = pause
+  useEffect(() => registerStopper('narrator', () => pauseRef.current()), [])
+
   const toggle = () => {
-    if (status === 'playing') pause()
+    if (storyPlaying) stopStory()
+    else if (status === 'playing') pause()
     else if (status === 'paused') void playTour(tourPosRef.current.seg, tourPosRef.current.sent)
-    else void playTour(0, 0)
+    else startTour() // the intro story introduces me first, then hands back
   }
 
   const toggleSound = () => {
@@ -526,7 +539,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
 
       <div className="flex items-center gap-3">
         <AnimatePresence>
-          {!active ? (
+          {!active && !storyPlaying ? (
             <motion.button
               key="invite"
               type="button"
@@ -568,13 +581,13 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
             onClick={toggle}
             className="relative grid h-16 w-16 place-items-center rounded-full border border-accent/40 bg-[radial-gradient(circle_at_50%_35%,rgba(59,201,255,0.28),rgba(8,9,13,0.92)_70%)] backdrop-blur-xl transition hover:border-accent/80"
             aria-label={
-              status === 'playing' ? 'Pause voice' : status === 'paused' ? 'Resume voice tour' : 'Play voice tour'
+              status === 'playing' || storyPlaying ? 'Pause voice' : status === 'paused' ? 'Resume voice tour' : 'Play voice tour'
             }
           >
             <span ref={coreRef} className="grid place-items-center">
-              {status === 'idle' ? (
+              {status === 'idle' && !storyPlaying ? (
                 <Zap size={26} className="fill-accent/50 text-[#EAFBFF]" />
-              ) : status === 'playing' ? (
+              ) : status === 'playing' || storyPlaying ? (
                 <Pause size={22} className="fill-[#EAFBFF] text-[#EAFBFF]" />
               ) : (
                 <Play size={22} className="ml-0.5 fill-[#EAFBFF] text-[#EAFBFF]" />

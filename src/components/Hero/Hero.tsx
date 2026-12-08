@@ -566,14 +566,14 @@ export default function Hero({ ready }: { ready: boolean }) {
 
       <motion.button
         type="button"
-        onClick={() => scrollToSection('about')}
+        onClick={() => scrollToSection('story', 0)}
         className="scroll-cue absolute bottom-6 left-1/2 z-10 -translate-x-1/2 flex-col items-center gap-2"
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : { opacity: 0 }}
         transition={{ delay: 1.2, duration: 0.8 }}
-        aria-label="Scroll to about section"
+        aria-label="Scroll to my introduction"
       >
-        <span className="mono text-[9px] uppercase tracking-[0.28em] text-muted">Scroll</span>
+        <span className="mono text-[9px] uppercase tracking-[0.28em] text-muted">Scroll to meet me</span>
         <span className="relative h-10 w-px overflow-hidden bg-white/10">
           <motion.span
             className="absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-accent to-transparent"

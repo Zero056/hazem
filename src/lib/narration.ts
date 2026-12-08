@@ -1,0 +1,76 @@
+/**
+ * Tiny coordination bus between the two speakers on the page — the scroll
+ * story (IntroStory) and the lightning narrator orb — so only one ever talks.
+ */
+
+export type Speaker = 'story' | 'narrator'
+
+let owner: Speaker | null = null
+const stoppers = new Map<Speaker, () => void>()
+
+/** Take the microphone; whoever had it is stopped first. */
+export function claim(who: Speaker) {
+  if (owner && owner !== who) stoppers.get(owner)?.()
+  owner = who
+}
+
+export function release(who: Speaker) {
+  if (owner === who) owner = null
+}
+
+export function registerStopper(who: Speaker, stop: () => void) {
+  stoppers.set(who, stop)
+  return () => {
+    stoppers.delete(who)
+  }
+}
+
+/* ---- energy pulses: make the orb flicker with whoever is speaking ---- */
+
+const pulseListeners = new Set<(amount: number) => void>()
+
+export function emitPulse(amount: number) {
+  pulseListeners.forEach((fn) => fn(amount))
+}
+
+export function onPulse(fn: (amount: number) => void) {
+  pulseListeners.add(fn)
+  return () => {
+    pulseListeners.delete(fn)
+  }
+}
+
+/* ---- story playback state, mirrored on the orb ---- */
+
+const storyListeners = new Set<(playing: boolean) => void>()
+let storyPlaying = false
+
+export function setStoryPlaying(playing: boolean) {
+  storyPlaying = playing
+  storyListeners.forEach((fn) => fn(playing))
+}
+
+export function isStoryPlaying() {
+  return storyPlaying
+}
+
+export function onStoryPlaying(fn: (playing: boolean) => void) {
+  storyListeners.add(fn)
+  return () => {
+    storyListeners.delete(fn)
+  }
+}
+
+/** Starts the introduction (call inside a click so audio may play). */
+export function startTour() {
+  window.dispatchEvent(new Event('hazem:tour'))
+}
+
+export function stopStory() {
+  window.dispatchEvent(new Event('hazem:story-stop'))
+}
+
+/** After the intro story finishes, the orb continues the tour through the work. */
+export function continueTour() {
+  window.dispatchEvent(new Event('hazem:tour-continue'))
+}
