@@ -46,7 +46,7 @@ function Modular() {
                 y1={hub.y + 22}
                 x2={block.x + 36}
                 y2={block.y + 22}
-                stroke="rgba(255,138,50,0.12)"
+                stroke="rgba(59,201,255,0.12)"
                 strokeWidth="1"
               />
             ) : null}
@@ -63,17 +63,17 @@ function Modular() {
                 width="72"
                 height="44"
                 rx="8"
-                fill={isHub ? 'rgba(255,138,50,0.12)' : 'rgba(16,19,27,0.9)'}
-                stroke={isHub ? 'rgba(255,138,50,0.7)' : 'rgba(245,245,247,0.1)'}
+                fill={isHub ? 'rgba(59,201,255,0.12)' : 'rgba(16,19,27,0.9)'}
+                stroke={isHub ? 'rgba(59,201,255,0.7)' : 'rgba(245,245,247,0.1)'}
               />
-              <circle cx={block.x + 10} cy={block.y + 12} r="1.8" fill={isHub ? '#FFB85C' : 'rgba(245,245,247,0.3)'} />
+              <circle cx={block.x + 10} cy={block.y + 12} r="1.8" fill={isHub ? '#B8F3FF' : 'rgba(245,245,247,0.3)'} />
               <text
                 x={block.x + 36}
                 y={block.y + 27}
                 textAnchor="middle"
                 fontSize="8"
                 fontFamily="'JetBrains Mono', monospace"
-                fill={isHub ? '#FFD6A8' : 'rgba(245,245,247,0.5)'}
+                fill={isHub ? '#EAFBFF' : 'rgba(245,245,247,0.5)'}
               >
                 {block.label}
               </text>
@@ -120,7 +120,7 @@ function Ticket() {
             y={62}
             fontSize="7.5"
             fontFamily="'JetBrains Mono', monospace"
-            fill={index === 1 ? '#FFB85C' : 'rgba(245,245,247,0.4)'}
+            fill={index === 1 ? '#B8F3FF' : 'rgba(245,245,247,0.4)'}
             letterSpacing="1"
           >
             {lane.label}
@@ -155,12 +155,12 @@ function Ticket() {
               width={width}
               height="38"
               rx="6"
-              fill={card.active ? 'rgba(255,138,50,0.13)' : 'rgba(245,245,247,0.04)'}
-              stroke={card.active ? 'rgba(255,138,50,0.55)' : 'rgba(245,245,247,0.09)'}
+              fill={card.active ? 'rgba(59,201,255,0.13)' : 'rgba(245,245,247,0.04)'}
+              stroke={card.active ? 'rgba(59,201,255,0.55)' : 'rgba(245,245,247,0.09)'}
             />
             <rect x={x + 8} y={card.y + 10} width={width * 0.62} height="3" rx="1.5" fill="rgba(245,245,247,0.35)" />
             <rect x={x + 8} y={card.y + 18} width={width * 0.42} height="3" rx="1.5" fill="rgba(245,245,247,0.16)" />
-            <circle cx={x + width - 12} cy={card.y + 12} r="2.5" fill={card.active ? '#FFB85C' : 'rgba(245,245,247,0.2)'} />
+            <circle cx={x + width - 12} cy={card.y + 12} r="2.5" fill={card.active ? '#B8F3FF' : 'rgba(245,245,247,0.2)'} />
           </motion.g>
         )
       })}
@@ -177,14 +177,14 @@ function Fleet() {
       <path
         d="M42 206 C 92 176, 96 118, 152 128 S 226 186, 272 146 S 330 78, 362 92"
         fill="none"
-        stroke="rgba(255,138,50,0.55)"
+        stroke="rgba(59,201,255,0.55)"
         strokeWidth="1.6"
         strokeDasharray="5 7"
       />
       <path
         d="M42 206 C 92 176, 96 118, 152 128 S 226 186, 272 146 S 330 78, 362 92"
         fill="none"
-        stroke="rgba(255,184,92,0.9)"
+        stroke="rgba(184,243,255,0.9)"
         strokeWidth="1.6"
         strokeDasharray="26 300"
         className={reduced ? undefined : 'dash-flow'}
@@ -197,10 +197,10 @@ function Fleet() {
         [362, 92],
       ].map(([x, y], index) => (
         <g key={index}>
-          <circle cx={x} cy={y} r="9" fill="rgba(255,138,50,0.12)" />
-          <circle cx={x} cy={y} r="3" fill="#FFB85C" />
+          <circle cx={x} cy={y} r="9" fill="rgba(59,201,255,0.12)" />
+          <circle cx={x} cy={y} r="3" fill="#B8F3FF" />
           {!reduced ? (
-            <circle cx={x} cy={y} r="9" fill="none" stroke="rgba(255,184,92,0.4)">
+            <circle cx={x} cy={y} r="9" fill="none" stroke="rgba(184,243,255,0.4)">
               <animate attributeName="r" values="5;16" dur="2.8s" begin={`${index * 0.6}s`} repeatCount="indefinite" />
               <animate attributeName="opacity" values="0.6;0" dur="2.8s" begin={`${index * 0.6}s`} repeatCount="indefinite" />
             </circle>
@@ -216,7 +216,7 @@ function Fleet() {
         <text x="264" y="226" fontSize="9" fontFamily="'Space Grotesk', sans-serif" fill="#F5F5F7">
           GPS · ONLINE
         </text>
-        <circle cx="352" cy="210" r="3" fill="#FF8A32" />
+        <circle cx="352" cy="210" r="3" fill="#3BC9FF" />
       </g>
     </g>
   )
@@ -247,7 +247,7 @@ function Ocr() {
         width="160"
         height="2"
         rx="1"
-        fill="#FF8A32"
+        fill="#3BC9FF"
         initial={{ y: 50, opacity: 0.9 }}
         animate={reduced ? { y: 120 } : { y: [50, 210, 50], opacity: [0.9, 0.6, 0.9] }}
         transition={reduced ? undefined : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -256,7 +256,7 @@ function Ocr() {
         x="48"
         width="160"
         height="22"
-        fill="rgba(255,138,50,0.08)"
+        fill="rgba(59,201,255,0.08)"
         initial={{ y: 40 }}
         animate={reduced ? { y: 110 } : { y: [40, 198, 40] }}
         transition={reduced ? undefined : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -274,17 +274,17 @@ function Ocr() {
           viewport={{ once: true }}
           transition={{ delay: 0.3 + index * 0.12, duration: 0.5 }}
         >
-          <rect x="246" y={item.y - 12} width="112" height="30" rx="7" fill="rgba(255,138,50,0.07)" stroke="rgba(255,138,50,0.3)" />
-          <text x="256" y={item.y - 2} fontSize="6.5" fontFamily="'JetBrains Mono', monospace" fill="rgba(255,184,92,0.75)" letterSpacing="0.8">
+          <rect x="246" y={item.y - 12} width="112" height="30" rx="7" fill="rgba(59,201,255,0.07)" stroke="rgba(59,201,255,0.3)" />
+          <text x="256" y={item.y - 2} fontSize="6.5" fontFamily="'JetBrains Mono', monospace" fill="rgba(184,243,255,0.75)" letterSpacing="0.8">
             {item.label}
           </text>
           <rect x="256" y={item.y + 4} width={index === 0 ? 62 : index === 1 ? 44 : 52} height="3" rx="1.5" fill="rgba(245,245,247,0.4)" />
         </motion.g>
       ))}
 
-      <path d="M216 90 L246 90" stroke="rgba(255,138,50,0.3)" strokeDasharray="3 4" />
-      <path d="M216 126 L246 126" stroke="rgba(255,138,50,0.3)" strokeDasharray="3 4" />
-      <path d="M216 172 L246 172" stroke="rgba(255,138,50,0.3)" strokeDasharray="3 4" />
+      <path d="M216 90 L246 90" stroke="rgba(59,201,255,0.3)" strokeDasharray="3 4" />
+      <path d="M216 126 L246 126" stroke="rgba(59,201,255,0.3)" strokeDasharray="3 4" />
+      <path d="M216 172 L246 172" stroke="rgba(59,201,255,0.3)" strokeDasharray="3 4" />
     </g>
   )
 }
@@ -313,7 +313,7 @@ function LogisticsCopilot() {
       <ellipse
         cx="200" cy="130" rx="135" ry="88"
         fill="none"
-        stroke="rgba(255,138,50,0.12)"
+        stroke="rgba(59,201,255,0.12)"
         strokeDasharray="2 6"
       />
 
@@ -321,7 +321,7 @@ function LogisticsCopilot() {
       <motion.ellipse
         cx="200" cy="130" rx="112" ry="53"
         fill="none"
-        stroke="rgba(255,138,50,0.65)"
+        stroke="rgba(59,201,255,0.65)"
         strokeWidth="1.2"
         strokeDasharray="5 7"
         animate={{ strokeDashoffset: [0, -48] }}
@@ -337,7 +337,7 @@ function LogisticsCopilot() {
             cx={200 + Math.cos(angle) * 112}
             cy={130 + Math.sin(angle) * 53}
             r="2"
-            fill="#FFB85C"
+            fill="#B8F3FF"
           />
         )
       })}
@@ -350,7 +350,7 @@ function LogisticsCopilot() {
           y1="130"
           x2={node.x}
           y2={node.y}
-          stroke="rgba(255,138,50,0.17)"
+          stroke="rgba(59,201,255,0.17)"
           strokeWidth="1"
           strokeDasharray="3 5"
           initial={{ pathLength: 0, opacity: 0 }}
@@ -364,28 +364,28 @@ function LogisticsCopilot() {
       <circle
         cx="200" cy="108" r="57"
         fill="rgba(25,35,50,0.38)"
-        stroke="rgba(255,184,92,0.18)"
+        stroke="rgba(184,243,255,0.18)"
         strokeWidth="0.8"
       />
 
       <ellipse
         cx="200" cy="108" rx="27" ry="57"
         fill="none"
-        stroke="rgba(255,184,92,0.16)"
+        stroke="rgba(184,243,255,0.16)"
         strokeWidth="0.8"
       />
 
       <ellipse
         cx="200" cy="108" rx="57" ry="20"
         fill="none"
-        stroke="rgba(255,184,92,0.14)"
+        stroke="rgba(184,243,255,0.14)"
         strokeWidth="0.8"
       />
 
       <ellipse
         cx="200" cy="108" rx="57" ry="39"
         fill="none"
-        stroke="rgba(255,184,92,0.12)"
+        stroke="rgba(184,243,255,0.12)"
         strokeWidth="0.8"
       />
 
@@ -393,7 +393,7 @@ function LogisticsCopilot() {
       <path
         d="M150 108 Q200 65 250 108 Q200 151 150 108"
         fill="none"
-        stroke="rgba(255,184,92,0.14)"
+        stroke="rgba(184,243,255,0.14)"
         strokeWidth="0.7"
       />
 
@@ -404,8 +404,8 @@ function LogisticsCopilot() {
       >
         <path
           d="M200 67 C190 67 185 75 185 83 C185 94 200 108 200 108 C200 108 215 94 215 83 C215 75 210 67 200 67Z"
-          fill="#FF8A32"
-          stroke="#FFD6A8"
+          fill="#3BC9FF"
+          stroke="#EAFBFF"
           strokeWidth="1"
         />
         <circle cx="200" cy="82" r="5" fill="#17202C" />
@@ -414,22 +414,22 @@ function LogisticsCopilot() {
       {/* Logistics platform */}
       <path
         d="M110 150 L200 119 L290 150 L200 183 Z"
-        fill="rgba(255,138,50,0.07)"
-        stroke="rgba(255,138,50,0.5)"
+        fill="rgba(59,201,255,0.07)"
+        stroke="rgba(59,201,255,0.5)"
         strokeWidth="1"
       />
 
       <path
         d="M110 150 L110 157 L200 190 L290 157 L290 150"
-        fill="rgba(255,138,50,0.06)"
-        stroke="rgba(255,138,50,0.22)"
+        fill="rgba(59,201,255,0.06)"
+        stroke="rgba(59,201,255,0.22)"
         strokeWidth="0.8"
       />
 
       <motion.path
         d="M110 150 L200 183 L290 150"
         fill="none"
-        stroke="#FF8A32"
+        stroke="#3BC9FF"
         strokeWidth="1.5"
         animate={{ opacity: [0.35, 1, 0.35] }}
         transition={{ duration: 2.5, repeat: Infinity }}
@@ -469,7 +469,7 @@ function LogisticsCopilot() {
       <path
         d="M244 128 L252 128 L261 136 L244 136 Z"
         fill="#172331"
-        stroke="rgba(255,184,92,0.5)"
+        stroke="rgba(184,243,255,0.5)"
         strokeWidth="0.6"
       />
 
@@ -483,19 +483,19 @@ function LogisticsCopilot() {
       {[177, 230, 255].map((x) => (
         <g key={x}>
           <circle cx={x} cy="148" r="5" fill="#10141E" stroke="#8993A4" />
-          <circle cx={x} cy="148" r="2" fill="#FFB85C" />
+          <circle cx={x} cy="148" r="2" fill="#B8F3FF" />
         </g>
       ))}
 
       {/* Headlights */}
-      <circle cx="263" cy="139" r="2" fill="#FFD6A8" />
-      <circle cx="263" cy="139" r="5" fill="rgba(255,184,92,0.15)" />
+      <circle cx="263" cy="139" r="2" fill="#EAFBFF" />
+      <circle cx="263" cy="139" r="5" fill="rgba(184,243,255,0.15)" />
 
       {/* Animated delivery signal */}
       <motion.circle
         cx="200" cy="130" r="68"
         fill="none"
-        stroke="rgba(255,138,50,0.4)"
+        stroke="rgba(59,201,255,0.4)"
         strokeWidth="0.8"
         animate={{ r: [65, 78], opacity: [0.6, 0] }}
         transition={{ duration: 2.5, repeat: Infinity }}
@@ -532,18 +532,18 @@ function LogisticsCopilot() {
             width="70"
             height="2"
             rx="1"
-            fill="rgba(255,138,50,0.5)"
+            fill="rgba(59,201,255,0.5)"
           />
 
           {/* GPS icon */}
           {node.type === "gps" && (
             <g>
               <circle cx={node.x} cy={node.y - 5} r="5"
-                fill="none" stroke="#FFB85C" strokeWidth="1.2" />
-              <circle cx={node.x} cy={node.y - 5} r="1.5" fill="#FF8A32" />
+                fill="none" stroke="#B8F3FF" strokeWidth="1.2" />
+              <circle cx={node.x} cy={node.y - 5} r="1.5" fill="#3BC9FF" />
               <path
                 d={`M${node.x - 7} ${node.y - 5} Q${node.x} ${node.y - 14} ${node.x + 7} ${node.y - 5}`}
-                fill="none" stroke="#FFB85C" strokeWidth="0.8"
+                fill="none" stroke="#B8F3FF" strokeWidth="0.8"
               />
             </g>
           )}
@@ -552,11 +552,11 @@ function LogisticsCopilot() {
           {node.type === "fleet" && (
             <g transform={`translate(${node.x - 9},${node.y - 9})`}>
               <rect x="0" y="1" width="12" height="7" rx="1"
-                fill="none" stroke="#FFB85C" strokeWidth="1" />
+                fill="none" stroke="#B8F3FF" strokeWidth="1" />
               <path d="M12 4 H16 L19 8 H12 Z"
-                fill="none" stroke="#FFB85C" strokeWidth="1" />
-              <circle cx="4" cy="10" r="2" fill="#FF8A32" />
-              <circle cx="15" cy="10" r="2" fill="#FF8A32" />
+                fill="none" stroke="#B8F3FF" strokeWidth="1" />
+              <circle cx="4" cy="10" r="2" fill="#3BC9FF" />
+              <circle cx="15" cy="10" r="2" fill="#3BC9FF" />
             </g>
           )}
 
@@ -565,11 +565,11 @@ function LogisticsCopilot() {
             <g>
               <path
                 d={`M${node.x - 9} ${node.y - 6} Q${node.x + 9} ${node.y - 8} ${node.x + 7} ${node.y + 3}`}
-                fill="none" stroke="#FFB85C" strokeWidth="1.2"
+                fill="none" stroke="#B8F3FF" strokeWidth="1.2"
                 strokeDasharray="3 2"
               />
-              <circle cx={node.x - 9} cy={node.y - 6} r="2.5" fill="#FF8A32" />
-              <circle cx={node.x + 7} cy={node.y + 3} r="2.5" fill="#FFB85C" />
+              <circle cx={node.x - 9} cy={node.y - 6} r="2.5" fill="#3BC9FF" />
+              <circle cx={node.x + 7} cy={node.y + 3} r="2.5" fill="#B8F3FF" />
             </g>
           )}
 
@@ -577,11 +577,11 @@ function LogisticsCopilot() {
           {node.type === "iot" && (
             <g>
               <rect x={node.x - 4} y={node.y - 8} width="8" height="9"
-                rx="2" fill="none" stroke="#FFB85C" strokeWidth="1" />
-              <circle cx={node.x} cy={node.y - 4} r="1.5" fill="#FF8A32" />
+                rx="2" fill="none" stroke="#B8F3FF" strokeWidth="1" />
+              <circle cx={node.x} cy={node.y - 4} r="1.5" fill="#3BC9FF" />
               <path
                 d={`M${node.x - 9} ${node.y - 8} Q${node.x} ${node.y - 17} ${node.x + 9} ${node.y - 8}`}
-                fill="none" stroke="#FFB85C" strokeWidth="1"
+                fill="none" stroke="#B8F3FF" strokeWidth="1"
               />
             </g>
           )}
@@ -591,11 +591,11 @@ function LogisticsCopilot() {
             <g>
               <path
                 d={`M${node.x - 8} ${node.y - 7} L${node.x} ${node.y - 11} L${node.x + 8} ${node.y - 7} L${node.x} ${node.y - 3} Z`}
-                fill="none" stroke="#FFB85C" strokeWidth="1"
+                fill="none" stroke="#B8F3FF" strokeWidth="1"
               />
               <path
                 d={`M${node.x - 8} ${node.y - 7} V${node.y + 2} L${node.x} ${node.y + 6} L${node.x + 8} ${node.y + 2} V${node.y - 7}`}
-                fill="none" stroke="#FFB85C" strokeWidth="1"
+                fill="none" stroke="#B8F3FF" strokeWidth="1"
               />
             </g>
           )}
@@ -611,7 +611,7 @@ function LogisticsCopilot() {
                   width="4"
                   height={h}
                   rx="1"
-                  fill="#FFB85C"
+                  fill="#B8F3FF"
                   opacity={0.6 + j * 0.15}
                 />
               ))}
@@ -640,7 +640,7 @@ function LogisticsCopilot() {
             cx={node.x + 28}
             cy={node.y - 9}
             r="1.5"
-            fill="#FFB85C"
+            fill="#B8F3FF"
           />
         </motion.g>
       ))}
@@ -650,9 +650,9 @@ function LogisticsCopilot() {
         animate={{ opacity: [0.3, 1, 0.3] }}
         transition={{ duration: 2, repeat: Infinity }}
       >
-        <circle cx="280" cy="53" r="2" fill="#FFB85C" />
+        <circle cx="280" cy="53" r="2" fill="#B8F3FF" />
         <circle cx="280" cy="53" r="5" fill="none"
-          stroke="rgba(255,138,50,0.5)" />
+          stroke="rgba(59,201,255,0.5)" />
       </motion.g>
 
       {/* Bottom status */}
@@ -684,7 +684,7 @@ function Copilot() {
       <circle cx="200" cy="130" r="108" fill="none" stroke="rgba(245,245,247,0.04)" strokeDasharray="3 6" />
 
       {nodes.map((node) => (
-        <line key={node.index} x1="200" y1="130" x2={node.x} y2={node.y} stroke="rgba(255,138,50,0.18)" strokeWidth="1" />
+        <line key={node.index} x1="200" y1="130" x2={node.x} y2={node.y} stroke="rgba(59,201,255,0.18)" strokeWidth="1" />
       ))}
 
       {nodes.map((node) => (
@@ -697,12 +697,12 @@ function Copilot() {
           style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
         >
           <circle cx={node.x} cy={node.y} r="14" fill="rgba(16,19,27,0.95)" stroke="rgba(245,245,247,0.14)" />
-          <circle cx={node.x} cy={node.y} r="3" fill="rgba(255,184,92,0.75)" />
+          <circle cx={node.x} cy={node.y} r="3" fill="rgba(184,243,255,0.75)" />
         </motion.g>
       ))}
 
-      <circle cx="200" cy="130" r="40" fill="rgba(255,138,50,0.1)" stroke="rgba(255,138,50,0.55)" />
-      <text x="200" y="127" textAnchor="middle" fontSize="13" fontFamily="'Space Grotesk', sans-serif" fill="#FFD6A8">
+      <circle cx="200" cy="130" r="40" fill="rgba(59,201,255,0.1)" stroke="rgba(59,201,255,0.55)" />
+      <text x="200" y="127" textAnchor="middle" fontSize="13" fontFamily="'Space Grotesk', sans-serif" fill="#EAFBFF">
         AI
       </text>
       <text x="200" y="142" textAnchor="middle" fontSize="6.5" fontFamily="'JetBrains Mono', monospace" fill="rgba(245,245,247,0.45)" letterSpacing="1">
@@ -744,7 +744,7 @@ export default function ProjectVisual({
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(320px 200px at 50% 40%, rgba(255,138,50,0.10), transparent 70%)',
+            'radial-gradient(320px 200px at 50% 40%, rgba(59,201,255,0.10), transparent 70%)',
         }}
       />
       <svg

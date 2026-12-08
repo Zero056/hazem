@@ -45,7 +45,7 @@ function SkillCard({ group }: { group: SkillGroup }) {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
         <div
           className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100"
-          style={{ background: 'radial-gradient(circle, rgba(255,138,50,0.22), transparent 65%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(59,201,255,0.22), transparent 65%)' }}
         />
 
         <div className="flex items-start justify-between">

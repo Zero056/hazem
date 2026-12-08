@@ -115,9 +115,9 @@ export default function Cursor() {
           marginTop: -size / 2,
           opacity: state.visible ? (labelled ? 1 : 0.55) : 0,
           backgroundColor: labelled
-            ? 'rgba(255,138,50,0.14)'
+            ? 'rgba(59,201,255,0.14)'
             : state.hovering
-              ? 'rgba(255,138,50,0.08)'
+              ? 'rgba(59,201,255,0.08)'
               : 'transparent',
         }}
         animate={{ scale: state.pressed ? 0.88 : 1 }}

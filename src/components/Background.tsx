@@ -9,7 +9,7 @@ export default function Background() {
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(1100px 620px at 78% -8%, rgba(255,138,50,0.10), transparent 62%), radial-gradient(900px 540px at 8% 12%, rgba(255,184,92,0.06), transparent 60%), radial-gradient(1200px 800px at 50% 108%, rgba(255,138,50,0.05), transparent 65%)',
+            'radial-gradient(1100px 620px at 78% -8%, rgba(59,201,255,0.10), transparent 62%), radial-gradient(900px 540px at 8% 12%, rgba(184,243,255,0.06), transparent 60%), radial-gradient(1200px 800px at 50% 108%, rgba(59,201,255,0.05), transparent 65%)',
         }}
       />
 
@@ -23,11 +23,11 @@ export default function Background() {
 
       <div
         className="animate-drift absolute -right-40 top-[8%] h-[520px] w-[520px] rounded-full blur-[120px]"
-        style={{ background: 'radial-gradient(circle, rgba(255,138,50,0.20), transparent 65%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(59,201,255,0.20), transparent 65%)' }}
       />
       <div
         className="animate-drift absolute -left-40 top-[46%] h-[460px] w-[460px] rounded-full blur-[130px] [animation-delay:-6s]"
-        style={{ background: 'radial-gradient(circle, rgba(255,184,92,0.13), transparent 68%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(184,243,255,0.13), transparent 68%)' }}
       />
 
       <div

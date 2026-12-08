@@ -6,8 +6,8 @@ export default {
       colors: {
         ink: '#08090D',
         surface: '#10131B',
-        accent: '#FF8A32',
-        gold: '#FFB85C',
+        accent: '#3BC9FF',
+        gold: '#B8F3FF',
         paper: '#F5F5F7',
         muted: '#9297A5',
       },
@@ -18,7 +18,7 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        glow: '0 0 60px -18px rgba(255,138,50,0.55)',
+        glow: '0 0 60px -18px rgba(59,201,255,0.55)',
         card: '0 24px 80px -40px rgba(0,0,0,0.9)',
       },
       borderRadius: {

@@ -13,6 +13,8 @@ import Projects from './components/Projects/Projects'
 import Process from './components/Process/Process'
 import Contact from './components/Contact/Contact'
 import Footer from './components/Footer/Footer'
+import ElectricLayer from './components/Electric/ElectricLayer'
+import LightningNarrator from './components/Voice/LightningNarrator'
 import { setScrollLocked, useLenis } from './hooks/useLenis'
 
 const INTRO_KEY = 'hazem:intro-complete'
@@ -50,6 +52,7 @@ export default function App() {
       <Background />
       <ScrollProgress />
       <Cursor />
+      <ElectricLayer />
 
       {introDone ? null : <Loader onComplete={finishIntro} />}
 
@@ -67,6 +70,7 @@ export default function App() {
       </main>
 
       <Footer />
+      <LightningNarrator ready={introDone} />
     </>
   )
 }

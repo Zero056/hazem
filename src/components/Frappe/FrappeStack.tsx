@@ -18,7 +18,7 @@ function PillarCard({ pillar, index }: { pillar: FrappePillar; index: number }) 
     <Tilt max={3} className="h-full">
       <article className="panel panel-hover group relative h-full overflow-hidden rounded-[22px] p-6">
         <div className="pointer-events-none absolute -left-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100"
-          style={{ background: 'radial-gradient(circle, rgba(255,138,50,0.25), transparent 65%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(59,201,255,0.25), transparent 65%)' }}
         />
 
         <div className="flex items-center justify-between">
@@ -57,7 +57,7 @@ export default function FrappeStack() {
         <div className="panel noise relative overflow-hidden rounded-[28px] px-5 py-10 sm:px-8 md:px-10 md:py-12">
           <div
             className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full blur-[100px]"
-            style={{ background: 'radial-gradient(circle, rgba(255,138,50,0.16), transparent 65%)' }}
+            style={{ background: 'radial-gradient(circle, rgba(59,201,255,0.16), transparent 65%)' }}
           />
           <div className="pointer-events-none absolute inset-0 grid-bg opacity-[0.18]" />
 

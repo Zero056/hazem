@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Github, Linkedin, Mail, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Github, Linkedin, Mail, Menu, X, Zap } from 'lucide-react'
 import { site } from '../../data/portfolio'
 import { scrollToSection, setScrollLocked } from '../../hooks/useLenis'
 
@@ -117,7 +117,7 @@ export default function Navbar({ ready }: { ready: boolean }) {
               aria-label="Hazem Sharaf — back to top"
             >
               <span className="relative grid h-8 w-8 place-items-center rounded-full border border-accent/30 bg-accent/10">
-                <span className="font-display text-[11px] font-semibold tracking-tight text-gold">Z0</span>
+                <Zap size={15} className="electric-flicker fill-accent/40 text-gold" aria-hidden />
                 <span className="absolute inset-0 rounded-full bg-accent/20 opacity-0 blur-md transition group-hover:opacity-100" />
               </span>
               <span className="font-display text-[15px] font-medium tracking-tight text-paper">
@@ -195,7 +195,7 @@ export default function Navbar({ ready }: { ready: boolean }) {
             <div className="absolute inset-0 grid-bg opacity-[0.14]" />
             <div
               className="pointer-events-none absolute -top-24 right-0 h-[420px] w-[420px] rounded-full blur-3xl"
-              style={{ background: 'radial-gradient(circle, rgba(255,138,50,0.18), transparent 65%)' }}
+              style={{ background: 'radial-gradient(circle, rgba(59,201,255,0.18), transparent 65%)' }}
             />
 
             <motion.div

@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Layers } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Layers, Zap } from 'lucide-react'
 import { site } from '../../data/portfolio'
 import { scrollToSection } from '../../hooks/useLenis'
 import Magnetic from '../animations/Magnetic'
+import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 /* ------------------------------------------------------------------ */
-/* Ambient particle network                                            */
+/* Storm field — charged nodes that arc to each other and the pointer  */
 /* ------------------------------------------------------------------ */
 
-function ParticleField() {
+function StormField() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
@@ -22,80 +23,110 @@ function ParticleField() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const coarse = window.matchMedia('(pointer: coarse)').matches
-    const count = coarse ? 18 : 46
-    const linkDistance = 130
+    const count = coarse ? 18 : 42
+    const linkDistance = 140
+    const pointerReach = 190
 
-    let width = 0
-    let height = 0
+    let size = { width: 0, height: 0 }
     let frame = 0
     let visible = true
+    let nextArc = performance.now() + 600
+    let lastPointerArc = 0
+    let bolts: Bolt[] = []
     const pointer = { x: -9999, y: -9999 }
 
-    const points = Array.from({ length: count }, () => ({
+    const nodes = Array.from({ length: count }, () => ({
       x: Math.random(),
       y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00016,
-      vy: (Math.random() - 0.5) * 0.00016,
-      r: 0.8 + Math.random() * 1.1,
+      vx: (Math.random() - 0.5) * 0.00018,
+      vy: (Math.random() - 0.5) * 0.00018,
+      r: 0.8 + Math.random() * 1.2,
+      charge: Math.random(),
     }))
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
-      width = canvas.clientWidth
-      height = canvas.clientHeight
-      canvas.width = Math.floor(width * dpr)
-      canvas.height = Math.floor(height * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      size = fitCanvas(canvas, ctx)
     }
 
-    const draw = () => {
+    const draw = (now: number) => {
+      const { width, height } = size
       ctx.clearRect(0, 0, width, height)
 
-      for (let i = 0; i < points.length; i += 1) {
-        const p = points[i]
+      for (let i = 0; i < nodes.length; i += 1) {
+        const p = nodes[i]
         if (!reduced) {
           p.x += p.vx
           p.y += p.vy
           if (p.x < 0 || p.x > 1) p.vx *= -1
           if (p.y < 0 || p.y > 1) p.vy *= -1
+          p.charge = Math.min(1, p.charge + 0.002)
         }
         const px = p.x * width
         const py = p.y * height
 
         ctx.beginPath()
-        ctx.fillStyle = 'rgba(255,184,92,0.5)'
-        ctx.arc(px, py, p.r, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(184,243,255,${0.3 + p.charge * 0.5})`
+        ctx.arc(px, py, p.r + p.charge * 0.8, 0, Math.PI * 2)
         ctx.fill()
 
-        for (let j = i + 1; j < points.length; j += 1) {
-          const q = points[j]
-          const qx = q.x * width
-          const qy = q.y * height
-          const distance = Math.hypot(px - qx, py - qy)
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const q = nodes[j]
+          const distance = Math.hypot(px - q.x * width, py - q.y * height)
           if (distance < linkDistance) {
             ctx.beginPath()
-            ctx.strokeStyle = `rgba(255,138,50,${0.16 * (1 - distance / linkDistance)})`
-            ctx.lineWidth = 0.8
+            ctx.strokeStyle = `rgba(59,201,255,${0.1 * (1 - distance / linkDistance)})`
+            ctx.lineWidth = 0.7
             ctx.moveTo(px, py)
-            ctx.lineTo(qx, qy)
+            ctx.lineTo(q.x * width, q.y * height)
             ctx.stroke()
           }
         }
 
-        if (!coarse) {
-          const dx = px - pointer.x
-          const dy = py - pointer.y
-          const distance = Math.hypot(dx, dy)
-          if (distance < 170) {
-            ctx.beginPath()
-            ctx.strokeStyle = `rgba(255,184,92,${0.22 * (1 - distance / 170)})`
-            ctx.lineWidth = 0.7
-            ctx.moveTo(px, py)
-            ctx.lineTo(pointer.x, pointer.y)
-            ctx.stroke()
+        // A fully charged node near the pointer discharges into it.
+        if (!coarse && !reduced && p.charge > 0.85 && now - lastPointerArc > 140) {
+          const distance = Math.hypot(px - pointer.x, py - pointer.y)
+          if (distance < pointerReach) {
+            bolts.push(
+              createBolt(
+                { x: px, y: py },
+                { x: pointer.x, y: pointer.y },
+                { branches: 1, width: 1, life: 260, chaos: 0.4, intensity: 0.8 },
+              ),
+            )
+            p.charge = 0
+            lastPointerArc = now
           }
         }
       }
+
+      // Ambient arcs: a node occasionally discharges into its nearest neighbour.
+      if (!reduced && now > nextArc) {
+        nextArc = now + 700 + Math.random() * 1800
+        const a = nodes[Math.floor(Math.random() * nodes.length)]
+        let b: (typeof nodes)[number] | null = null
+        let best = Infinity
+        for (const n of nodes) {
+          if (n === a) continue
+          const d = Math.hypot(n.x - a.x, n.y - a.y)
+          if (d < best) {
+            best = d
+            b = n
+          }
+        }
+        if (b) {
+          bolts.push(
+            createBolt(
+              { x: a.x * width, y: a.y * height },
+              { x: b.x * width, y: b.y * height },
+              { branches: 1, width: 1.1, life: 380, intensity: 0.75 },
+            ),
+          )
+          a.charge = 0
+          b.charge = 0
+        }
+      }
+
+      bolts = bolts.filter((bolt) => drawBolt(ctx, bolt, now))
 
       if (!reduced && visible) frame = requestAnimationFrame(draw)
     }
@@ -123,7 +154,7 @@ function ParticleField() {
     )
 
     resize()
-    draw()
+    draw(performance.now())
     observer.observe(canvas)
     window.addEventListener('resize', resize)
     window.addEventListener('pointermove', onPointer, { passive: true })
@@ -138,7 +169,7 @@ function ParticleField() {
     }
   }, [])
 
-  return <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full opacity-70" />
+  return <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full opacity-80" />
 }
 
 /* ------------------------------------------------------------------ */
@@ -173,15 +204,15 @@ function MapNode({ x, y, width, label, sub, hub = false }: NodeProps) {
         width={width}
         height={height}
         rx={11}
-        fill={hub ? 'rgba(255,138,50,0.10)' : 'rgba(11,13,19,0.94)'}
-        stroke={hub ? 'rgba(255,138,50,0.65)' : 'rgba(245,245,247,0.12)'}
+        fill={hub ? 'rgba(59,201,255,0.10)' : 'rgba(11,13,19,0.94)'}
+        stroke={hub ? 'rgba(59,201,255,0.65)' : 'rgba(245,245,247,0.12)'}
         strokeWidth={hub ? 1.2 : 1}
       />
       <text
         x={x}
         y={sub ? y - 4 : y + 3.5}
         textAnchor="middle"
-        fill={hub ? '#FFD6A8' : '#F5F5F7'}
+        fill={hub ? '#EAFBFF' : '#F5F5F7'}
         fontSize={hub ? 12.5 : 11.5}
         fontFamily="'Space Grotesk', sans-serif"
         letterSpacing="-0.2"
@@ -205,7 +236,7 @@ function MapNode({ x, y, width, label, sub, hub = false }: NodeProps) {
         cx={x - width / 2 + 11}
         cy={y}
         r={2}
-        fill={hub ? '#FF8A32' : 'rgba(255,184,92,0.55)'}
+        fill={hub ? '#3BC9FF' : 'rgba(184,243,255,0.55)'}
         className={hub ? 'animate-pulse' : undefined}
       />
     </motion.g>
@@ -237,8 +268,8 @@ function SystemMap({ ready }: { ready: boolean }) {
     >
       <defs>
         <linearGradient id="link-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FF8A32" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#FFB85C" stopOpacity="0.12" />
+          <stop offset="0%" stopColor="#3BC9FF" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#B8F3FF" stopOpacity="0.12" />
         </linearGradient>
         <filter id="hub-glow" x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="9" result="blur" />
@@ -298,7 +329,7 @@ function SystemMap({ ready }: { ready: boolean }) {
             { id: 'p3', path: 'M335 280 L349 280', delay: 2 },
             { id: 'p4', path: 'M260 311 L260 442', delay: 1.5 },
           ].map((pulse) => (
-            <circle key={pulse.id} r="2.4" fill="#FFB85C">
+            <circle key={pulse.id} r="2.4" fill="#B8F3FF">
               <animateMotion dur="3.6s" begin={`${pulse.delay}s`} repeatCount="indefinite" path={pulse.path} />
             </circle>
           ))
@@ -335,7 +366,7 @@ function SystemPanel({ ready }: { ready: boolean }) {
         className="pointer-events-none absolute -inset-10 -z-10 rounded-full blur-3xl"
         style={{
           background:
-            'radial-gradient(circle at 60% 40%, rgba(255,138,50,0.20), transparent 62%), radial-gradient(circle at 20% 80%, rgba(255,184,92,0.12), transparent 60%)',
+            'radial-gradient(circle at 60% 40%, rgba(59,201,255,0.20), transparent 62%), radial-gradient(circle at 20% 80%, rgba(184,243,255,0.12), transparent 60%)',
         }}
       />
 
@@ -413,11 +444,11 @@ export default function Hero({ ready }: { ready: boolean }) {
       aria-labelledby="hero-title"
     >
       <div className="pointer-events-none absolute inset-0">
-        <ParticleField />
+        <StormField />
         <div className="absolute inset-0 grid-bg opacity-[0.35] edge-fade-b" />
         <div
           className="absolute -top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full blur-[130px]"
-          style={{ background: 'radial-gradient(ellipse, rgba(255,138,50,0.14), transparent 65%)' }}
+          style={{ background: 'radial-gradient(ellipse, rgba(59,201,255,0.14), transparent 65%)' }}
         />
       </div>
 
@@ -431,12 +462,9 @@ export default function Hero({ ready }: { ready: boolean }) {
               transition={{ duration: 0.8, delay: 0.1 }}
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-                </span>
+                <Zap size={12} className="electric-flicker fill-accent/40 text-accent" aria-hidden />
                 <span className="mono text-[10px] uppercase tracking-[0.18em] text-paper/70">
-                  Enterprise application engineering
+                  High-voltage enterprise engineering
                 </span>
               </span>
             </motion.div>
@@ -445,7 +473,7 @@ export default function Hero({ ready }: { ready: boolean }) {
               {site.heroHeadline.map((word, index) => (
                 <span key={word} className="block overflow-hidden pb-[0.055em]">
                   <motion.span
-                    className={`block ${index === 1 ? 'serif-accent text-gradient text-[1.04em]' : ''}`}
+                    className={`block ${index === 1 ? 'serif-accent text-gradient text-electric text-[1.04em]' : ''}`}
                     initial={{ y: '112%' }}
                     animate={ready ? { y: 0 } : { y: '112%' }}
                     transition={{ duration: 1.15, ease: EASE, delay: 0.18 + index * 0.1 }}

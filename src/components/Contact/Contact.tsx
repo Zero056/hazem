@@ -23,13 +23,13 @@ export default function Contact() {
               className={`absolute -left-32 -top-40 h-[520px] w-[520px] rounded-full blur-[110px] ${
                 reduced ? '' : 'animate-drift'
               }`}
-              style={{ background: 'radial-gradient(circle, rgba(255,138,50,0.22), transparent 65%)' }}
+              style={{ background: 'radial-gradient(circle, rgba(59,201,255,0.22), transparent 65%)' }}
             />
             <div
               className={`absolute -bottom-48 right-0 h-[480px] w-[480px] rounded-full blur-[120px] ${
                 reduced ? '' : 'animate-drift [animation-delay:-7s]'
               }`}
-              style={{ background: 'radial-gradient(circle, rgba(255,184,92,0.14), transparent 66%)' }}
+              style={{ background: 'radial-gradient(circle, rgba(184,243,255,0.14), transparent 66%)' }}
             />
             <div
               className={`absolute left-1/2 top-1/2 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] ${
@@ -37,7 +37,7 @@ export default function Contact() {
               }`}
               style={{
                 background:
-                  'conic-gradient(from 0deg, transparent 0deg, rgba(255,138,50,0.5) 40deg, transparent 90deg, transparent 240deg, rgba(255,184,92,0.4) 280deg, transparent 330deg)',
+                  'conic-gradient(from 0deg, transparent 0deg, rgba(59,201,255,0.5) 40deg, transparent 90deg, transparent 240deg, rgba(184,243,255,0.4) 280deg, transparent 330deg)',
                 maskImage: 'radial-gradient(circle, transparent 58%, black 60%, black 63%, transparent 66%)',
                 WebkitMaskImage:
                   'radial-gradient(circle, transparent 58%, black 60%, black 63%, transparent 66%)',

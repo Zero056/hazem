@@ -11,10 +11,10 @@ export const site = {
   title: 'Frappe & ERPNext Developer',
   secondaryTitle: 'Python Backend Engineer · Enterprise Application Developer',
   brandStatement:
-    'I engineer business systems that turn complex workflows into intelligent, scalable solutions.',
+    'I wire complex business workflows into systems that run like current: fast, precise and always on. Click anywhere and feel the charge.',
   positioning:
     'An ERPNext and Frappe developer with hands-on experience engineering real-world enterprise business systems, financial workflows, sales automation, operational applications, and custom business solutions.',
-  heroHeadline: ['Engineering', 'Digital', 'Experiences.'],
+  heroHeadline: ['Engineering', 'Electric', 'Systems.'],
   heroRoles: [
     'Frappe & ERPNext Developer',
     'Python Backend Engineer',
@@ -755,3 +755,80 @@ export const processSteps = [
     detail: 'Testing · Reports · Handover',
   },
 ]
+
+/* ------------------------------------------------------------------ */
+/* Voice tour — the lightning narrator                                 */
+/* ------------------------------------------------------------------ */
+
+export type VoiceSegment = {
+  /** Section id to scroll to while this line plays. */
+  section: string
+  /** Short label shown in the caption panel. */
+  label: string
+  /** Caption, and the script the browser voice reads if no `audio` is set. */
+  text: string
+  /**
+   * Optional recording of your own voice, placed in `public/voice/`,
+   * e.g. 'voice/01-home.mp3'. When set, it plays instead of the browser voice.
+   */
+  audio?: string
+}
+
+const lowerFirst = (value: string) => value.charAt(0).toLowerCase() + value.slice(1)
+const listOf = (items: string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+
+/**
+ * ── THE VOICE TOUR ───────────────────────────────────────────────────
+ * The lightning narrator reads these lines in order, scrolling to each
+ * section with live captions. The text is composed from the descriptions
+ * above, so editing your content updates what the lightning says.
+ * To use your own voice, record each line into `public/voice/` and set `audio`.
+ */
+export const voiceTour = {
+  /** Browser voices to try first (by name fragment), in order. Natural/online voices are preferred automatically. */
+  preferredVoices: ['Andrew', 'Guy', 'Christopher', 'Brian', 'Google UK English Male', 'Daniel', 'Google US English'],
+  rate: 0.98,
+  pitch: 0.92,
+  segments: [
+    {
+      section: 'home',
+      label: 'Hello',
+      text: `Hi, I'm ${site.name}, ${lowerFirst(site.positioning)}`,
+    },
+    {
+      section: 'about',
+      label: about.eyebrow,
+      text: `${about.intro} ${about.philosophy}`,
+    },
+    {
+      section: 'skills',
+      label: 'Skills',
+      text: skillGroups
+        .map((group) => `${group.name}: ${listOf(group.items.map((item) => item.name))}.`)
+        .join(' '),
+    },
+    {
+      section: 'systems',
+      label: 'Systems',
+      text: `Enterprise systems I've built include ${listOf(enterpriseSystems.map((s) => s.shortTitle))}.`,
+    },
+    {
+      section: 'projects',
+      label: 'Projects',
+      text: `${listOf(products.map((p) => p.title))}. ${
+        (products.find((p) => p.featured) ?? products[0]).description
+      }`,
+    },
+    {
+      section: 'approach',
+      label: 'Approach',
+      text: `My approach: ${listOf(processSteps.slice(0, 5).map((s) => s.title))}. ${about.approach}`,
+    },
+    {
+      section: 'contact',
+      label: 'Contact',
+      text: "Have something complex to build? Let's turn your next business challenge into a powerful software solution.",
+    },
+  ] as VoiceSegment[],
+}
