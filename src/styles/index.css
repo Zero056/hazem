@@ -700,3 +700,22 @@ html[lang='ar'] .eyebrow {
 @media (prefers-reduced-motion: reduce) {
   .gate-in, .gate-in-drop { animation: none; }
 }
+
+/* Current flowing around the lightning character's outline */
+.bolt-current {
+  animation: bolt-current 2.4s linear infinite;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9));
+}
+@keyframes bolt-current {
+  to { stroke-dashoffset: -600; }
+}
+.buddy-star {
+  animation: star-twinkle 0.9s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.18) rotate(18deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bolt-current, .buddy-star { animation: none; }
+}

@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, Compass, Zap } from 'lucide-react'
 import { ui, voiceTour, type Lang } from '../../data/portfolio'
 import { ensureSound, thunder, whoosh, zap } from '../../lib/electricSound'
 import { cancelSpeech, initVoices, speakChunk, unlockSpeech } from '../../lib/voice'
-import { emitPulse, startTour, type Mood } from '../../lib/narration'
+import { emitPulse, setTalking, startTour, type Mood } from '../../lib/narration'
+import NoVoiceHint from '../Voice/NoVoiceHint'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
 import { useLang } from '../../i18n'
 import LightningFigure, { newDrive } from '../Voice/LightningFigure'
@@ -37,6 +38,11 @@ function Typed({ text, delay = 0, className = '' }: { text: string; delay?: numb
     }
   }, [text, delay])
   const done = count >= text.length
+  // The character's mouth moves while its line is being written out.
+  useEffect(() => {
+    setTalking('gate-typing', !done && count > 0)
+    return () => setTalking('gate-typing', false)
+  }, [done, count])
   return (
     <span className={`${className} ${done ? '' : 'gate-caret'}`}>
       {text.slice(0, count)}
@@ -196,9 +202,9 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   const bubble =
     step === 'hello' ? (
       <>
-        <Typed text="Hi there! I'm Hazem — well, my electric self." delay={700} className="block text-[15px] text-paper sm:text-base" />
+        <Typed text="Hi there! I'm Hazem. Well, the electric version of me." delay={700} className="block text-[15px] text-paper sm:text-base" />
         <Typed
-          text="أهلًا بك! أنا حازم — نسختي الكهربائية."
+          text="أهلًا بك! أنا حازم، بس النسخة الكهربائية."
           delay={1900}
           className="mt-1.5 block font-['Cairo',sans-serif] text-[15px] text-paper/80 sm:text-base"
         />
@@ -371,6 +377,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
                     </span>
                   </button>
                 </div>
+                <NoVoiceHint className="mx-auto mt-5 max-w-xl" />
                 <button
                   type="button"
                   onClick={back}

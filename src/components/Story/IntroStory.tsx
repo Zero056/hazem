@@ -37,6 +37,7 @@ import {
   setStoryPlaying,
 } from '../../lib/narration'
 import { voiceTour } from '../../data/portfolio'
+import NoVoiceHint from '../Voice/NoVoiceHint'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const N = introStory.length
@@ -545,6 +546,8 @@ export default function IntroStory() {
                     current={narrating ? current : null}
                   />
                 </p>
+
+                {narrating ? <NoVoiceHint className="mt-5 max-w-xl" /> : null}
 
                 {chapter.stats ? (
                   <div className="mt-9 grid max-w-xl grid-cols-3 gap-4 border-t border-white/[0.08] pt-6">

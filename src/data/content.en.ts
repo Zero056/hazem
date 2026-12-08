@@ -11,10 +11,10 @@ export const site = {
   title: 'Frappe & ERPNext Developer',
   secondaryTitle: 'Python Backend Engineer · Enterprise Application Developer',
   brandStatement:
-    'I wire complex business workflows into systems that run like current: fast, precise and always on. Click any word and the lightning will speak it.',
+    "I build ERPNext systems for companies that are tired of spreadsheets and copy-paste. Click any sentence on this page and my lightning self will read it to you.",
   positioning:
-    'An ERPNext and Frappe developer with hands-on experience engineering real-world enterprise business systems, financial workflows, sales automation, operational applications, and custom business solutions.',
-  heroHeadline: ['Engineering', 'Electric', 'Systems.'],
+    "I work with ERPNext and Frappe every day. Most of what I build is real company work: invoicing, payments, sales commissions, reports, and the custom pieces a business needs when the standard setup doesn't fit.",
+  heroHeadline: ["I build", "ERP systems", "that work."],
   heroRoles: [
     'Frappe & ERPNext Developer',
     'Python Backend Engineer',
@@ -49,27 +49,27 @@ export type NavItem = { id: string; label: string }
 
 export const about = {
   eyebrow: 'About',
-  headline: ['Beyond Writing Code.', 'Engineering', 'Solutions.'],
+  headline: ['Beyond Writing Code.', "I build", 'Solutions.'],
   intro:
-    'I specialise in building enterprise applications on the Frappe Framework and ERPNext, translating complex operational requirements into reliable, scalable software.',
+    "I build business apps on Frappe and ERPNext. Someone tells me how their company actually runs, and I turn that into software people use every day.",
   philosophy:
-    'My work starts with the business, not the codebase. I map how a process actually runs — who acts, what changes, which documents move — then design a system that makes that flow explicit, auditable and hard to break.',
+    "I start by asking how the work really happens. Who creates the invoice, who approves it, what happens when a payment comes in late. Once I understand that, the code is the easy part.",
   specialties:
-    'From backend architecture in Python to ERP customisation, financial workflows, integrations and reporting, I build solutions that teams can trust and evolve.',
+    "Most days I'm writing Python on the backend, customising ERPNext forms, connecting it to other systems, or building a report someone has been asking for for months.",
   approach:
-    'Every project is treated as a business system first, balancing technical depth with usability, performance and long-term maintainability.',
+    "I treat every project as a business problem first and a coding problem second. It has to be fast, easy to use, and easy for the next developer to pick up.",
   principles: [
     {
       title: 'Business first',
-      text: 'Requirements and operational workflows shape every technical decision.',
+      text: "The way the company works decides the design, not the other way around.",
     },
     {
       title: 'Systems thinking',
-      text: 'Documents, states and side effects designed as one coherent flow.',
+      text: "Documents, statuses and what they trigger get planned together, so nobody gets surprised later.",
     },
     {
       title: 'Built to evolve',
-      text: 'Readable code, explicit rules and structures the next developer can extend.',
+      text: "Clear code and clear rules, so whoever comes after me can build on it.",
     },
   ],
   layers: [
@@ -86,7 +86,7 @@ export const about = {
     {
       label: 'Automation',
       meta: 'Events · Jobs · Reports',
-      detail: 'The logic that removes manual steps and surfaces the truth.',
+      detail: "The code that removes manual steps and shows the real numbers.",
     },
   ],
 }
@@ -127,7 +127,7 @@ export const skillGroups: SkillGroup[] = [
     index: '02',
     name: 'ERP Development',
     icon: 'erp',
-    blurb: 'Custom enterprise applications on top of a real ERP core.',
+    blurb: "Custom apps built on top of ERPNext.",
     items: [
       {
         name: 'Frappe Framework',
@@ -157,7 +157,7 @@ export const skillGroups: SkillGroup[] = [
     index: '04',
     name: 'Databases',
     icon: 'database',
-    blurb: 'Relational models and queries built for real reporting.',
+    blurb: "Tables and queries designed so the reports come out right.",
     items: [
       {
         name: 'MariaDB',
@@ -218,7 +218,7 @@ export const enterpriseSystems: EnterpriseSystem[] = [
     shortTitle: 'ZATCA E-Invoicing',
     kind: 'Integration',
     summary:
-      'ERPNext invoices connected to Saudi Arabia’s ZATCA e-invoicing platform — UBL generation, cryptographic stamping, QR codes and clearance or reporting responses.',
+      "Connects ERPNext invoices to Saudi Arabia’s ZATCA e-invoicing platform. It builds the UBL XML, signs and stamps each invoice, adds the QR code, and handles the clearance and reporting responses.",
     workflow: [
       'Sales Invoice',
       'UBL 2.1 XML',
@@ -282,7 +282,7 @@ export const enterpriseSystems: EnterpriseSystem[] = [
     shortTitle: 'Shopify Integration',
     kind: 'Integration',
     summary:
-      'A two-way commerce bridge between Shopify and ERPNext covering customers, orders, products and stock — so the storefront and the ERP agree on the same numbers.',
+      "Keeps Shopify and ERPNext in sync in both directions: customers, orders, products and stock. The store and the ERP finally show the same numbers.",
     workflow: [
       'Shopify Store',
       'Webhook / Admin API',
@@ -309,7 +309,7 @@ export const enterpriseSystems: EnterpriseSystem[] = [
     shortTitle: 'WordPress Integration',
     kind: 'Integration',
     summary:
-      'WordPress sites connected to ERPNext through the WordPress REST API — leads, customers and content flowing into operational records without manual entry.',
+      "Connects WordPress sites to ERPNext through the WordPress REST API, so leads, customers and content land in ERPNext without anyone typing them in again.",
     workflow: [
       'WordPress Site',
       'REST API / Webhooks',
@@ -335,7 +335,7 @@ export const enterpriseSystems: EnterpriseSystem[] = [
     shortTitle: 'Sales & Commissions',
     kind: 'Customisation',
     summary:
-      'An ERPNext customisation that tracks sales performance and turns it into employee commissions, with financial controls around when points are actually earned.',
+      "Tracks sales performance in ERPNext and turns it into employee commissions. Points are only paid out once the money has actually come in.",
     workflow: [
       'Sales Performance Target',
       'Employee Commission Log',
@@ -440,7 +440,7 @@ export const enterpriseSystems: EnterpriseSystem[] = [
     shortTitle: 'Sales & Business Reporting',
     kind: 'Reporting',
     summary:
-      'Purpose-built ERPNext reports that follow the full transaction lifecycle instead of forcing operations into generic views.',
+      "Custom ERPNext reports that follow a transaction from start to finish, so the team stops working from generic views.",
     workflow: [
       'Business Transactions',
       'Cross-DocType Query',
@@ -630,7 +630,7 @@ export const products: Product[] = [
     status: 'Under development',
     statusTone: 'active',
     description:
-      'A modular Frappe application exploring reusable application architecture and business automation, built as a foundation rather than a single-purpose tool.',
+      "A modular Frappe app I'm building as a base for future projects, with a focus on reusable structure and automation.",
     stack: ['Frappe Framework', 'Python', 'JavaScript', 'MariaDB'],
     repo: 'https://github.com/Zero056/Zero-Touch',
     visual: 'modular',
@@ -657,7 +657,7 @@ export const products: Product[] = [
     status: 'Concept / Research',
     statusTone: 'research',
     description:
-      'A platform concept integrating GPS devices, IoT hardware, vehicle tracking and logistics operations into one operational view.',
+      "An idea for one screen that brings together GPS devices, IoT hardware, vehicle tracking and logistics operations.",
     stack: ['IoT', 'Integrations', 'Python'],
     repo: null,
     visual: 'fleet',
@@ -670,7 +670,7 @@ export const products: Product[] = [
     status: 'Concept / In development',
     statusTone: 'concept',
     description:
-      'Document processing with OCR, structured extraction, handwriting recognition and translation — designed to feed clean data into business systems.',
+      "Reads documents with OCR, pulls out structured data, handles handwriting and translation, then passes clean data into business systems.",
     stack: ['Python', 'AI / OCR', 'Automation'],
     repo: null,
     visual: 'ocr',
@@ -683,7 +683,7 @@ export const products: Product[] = [
     status: 'Concept / Research',
     statusTone: 'research',
     description:
-      'An AI-powered HR and employee intelligence concept focused on skills, development and intelligent HR workflows.',
+      "An AI assistant idea for HR: tracking employee skills, development plans and everyday HR tasks.",
     stack: ['Python', 'AI', 'HRMS'],
     repo: null,
     visual: 'copilot',
@@ -697,7 +697,7 @@ export const products: Product[] = [
   status: 'Under development',
   statusTone: 'active',
   description:
-    'A smart logistics ecosystem connecting GPS vehicle tracking, fleet management, route optimization, IoT devices, delivery operations, and real-time analytics into one unified platform.',
+    "One platform for logistics: GPS vehicle tracking, fleet management, route planning, IoT devices, deliveries and live reports.",
   stack: [
     'Frappe Framework',
     'Python',
@@ -722,37 +722,37 @@ export const processSteps = [
   {
     step: '01',
     title: 'Understand',
-    text: 'Business requirements and operational workflows. The process as it actually runs, not as it is described in a document.',
+    text: "I learn how the business really works, not just what the process document says.",
     detail: 'Requirements · Process mapping · Constraints',
   },
   {
     step: '02',
     title: 'Architect',
-    text: 'Design maintainable application structures: the data model, document states, permissions and boundaries between systems.',
+    text: "I plan the data model, document statuses, permissions, and where one system ends and the next one begins.",
     detail: 'DocTypes · Data model · Permissions',
   },
   {
     step: '03',
     title: 'Engineer',
-    text: 'Implement backend logic and user experiences, with validation where the business cannot afford a mistake.',
+    text: "I write the backend logic and the screens, with strict checks wherever a mistake would cost money.",
     detail: 'Python · Client scripts · Validation',
   },
   {
     step: '04',
     title: 'Integrate',
-    text: 'Connect systems, APIs and business processes so data moves once, correctly, and in the right direction.',
+    text: "I connect the systems and APIs so data moves once, correctly, in the right direction.",
     detail: 'APIs · Accounting · Third-party systems',
   },
   {
     step: '05',
     title: 'Deliver',
-    text: 'Test, refine and deliver reliable solutions — with reporting and documentation the team can operate without me.',
+    text: "I test it, fix what needs fixing, and hand it over with reports and documentation so the team can run it without calling me.",
     detail: 'Testing · Reports · Handover',
   },
     {
     step: '06',
     title: 'logistics',
-    text: 'Connect GPS vehicle tracking, IoT devices, and delivery operations into one unified platform.',
+    text: "Bringing GPS tracking, IoT devices and delivery operations into one platform.",
     detail: 'Testing · Reports · Handover',
   },
 ]
@@ -825,7 +825,7 @@ export const voiceTour = {
     {
       section: 'contact',
       label: 'Contact',
-      text: "Have something complex to build? Let's turn your next business challenge into a powerful software solution.",
+      text: "Got something complicated you want built? Send me a message and let's talk it through.",
     },
   ] as VoiceSegment[],
 }
@@ -860,7 +860,7 @@ export const introStory: StoryChapter[] = [
     ghost: 'HELLO',
     title: `I'm ${site.name}.`,
     body: site.positioning,
-    voice: `Hi, I'm ${site.name}, ${lowerFirst(site.positioning)}`,
+    voice: `Hi, I'm ${site.name}. ${site.positioning}`,
   },
   {
     id: 'craft',
@@ -880,7 +880,7 @@ export const introStory: StoryChapter[] = [
     id: 'work',
     kicker: 'My work',
     ghost: 'WORK',
-    title: 'Real systems. Real operations.',
+    title: "Real systems for real companies.",
     body: `I've shipped ${listOf(enterpriseSystems.slice(0, 4).map((s) => s.shortTitle))}, and more, while building ${listOf(
       products.filter((p) => p.featured).map((p) => p.title),
     )}.`,
@@ -895,7 +895,7 @@ export const introStory: StoryChapter[] = [
     kicker: "Let's build",
     ghost: 'SPARK',
     title: 'Now let me show you my work.',
-    body: "Have something complex to build? Let's turn your next business challenge into a powerful software solution.",
+    body: "Got something complicated you want built? Send me a message and let's talk it through.",
     cta: true,
   },
 ]
@@ -909,7 +909,7 @@ export const ui = {
   langName: 'English',
   switchTo: 'العربية',
   hero: {
-    badge: 'High-voltage enterprise engineering',
+    badge: "ERPNext & Frappe developer",
     explore: 'Explore my work',
     connect: "Let's connect",
     stats: ['Business systems', 'Financial workflows', 'Automation'],
@@ -926,14 +926,14 @@ export const ui = {
   skills: {
     label: 'Capabilities',
     title: ['A stack built for', 'business systems.'],
-    description: 'Not a list of languages. A working toolkit for designing, extending and operating enterprise applications.',
+    description: "This isn't a list of languages. These are the tools I actually use to build and run ERP systems.",
     toolkit: 'Daily toolkit',
   },
   systems: {
     label: 'Enterprise Systems',
     title: ['Enterprise systems &', 'business solutions.'],
     description:
-      'The core of my work: ERPNext systems built around real operational workflows — financial processes, commissions, handovers, reconciliation and reporting.',
+      "This is most of my work: ERPNext systems built around how companies really operate, from finance and commissions to handovers, reconciliation and reporting.",
     tablist: 'Enterprise systems',
     workflow: 'Workflow',
     capabilities: 'Capabilities',
@@ -941,12 +941,12 @@ export const ui = {
     scenarios: 'Handover scenarios',
     reports: 'Report examples',
     scope: 'Scope',
-    scopeText: 'Implemented ERPNext systems, custom modules and reporting — not standalone demos.',
+    scopeText: "Real ERPNext systems, custom modules and reports. No demo projects.",
   },
   frappe: {
     label: 'Framework Engineering',
     title: ['Inside the', 'framework.'],
-    description: 'Frappe is not a constraint — it is a precise instrument. These are the layers I work in every day.',
+    description: "I like Frappe because it gets out of my way. These are the layers I work in every day.",
     layers: [
       ['Client layer', 'Client Scripts · Form Events'],
       ['Application layer', 'DocTypes · Controllers · Hooks'],
@@ -957,30 +957,30 @@ export const ui = {
     label: 'Product Development',
     title: ['Applications &', 'product ideas.'],
     description:
-      'Standalone Frappe applications and early-stage product concepts — kept separate from the enterprise systems above.',
-    note: 'Concept projects are exploratory. They are shown with their real status and are not presented as shipped products.',
+      "My own Frappe apps and early product ideas, kept separate from the client systems above.",
+    note: "The concept projects are ideas I'm exploring. Their status is shown honestly, and none of them is presented as finished.",
     stack: 'Stack',
     viewRepo: 'View repository',
     private: 'Repository not public',
   },
   process: {
     label: 'Approach',
-    title: ['From business complexity to', 'software clarity.'],
-    description: 'A repeatable path from an operational problem to a system a team can run with confidence.',
+    title: ["From a messy process to", "a system that works."],
+    description: "The steps I follow to get from a messy process to a system a team can trust.",
     principle: 'Principle',
-    quote: '“A good system makes the business rule obvious — and makes breaking it difficult.”',
+    quote: "“A good system makes the rules obvious and makes them hard to break.”",
   },
   contact: {
     label: 'Contact',
     title: ['Have something', 'complex', 'to build?'],
-    body: "Let's turn your next business challenge into a powerful software solution.",
+    body: "Send me a message and let's talk it through.",
     start: 'Start a conversation',
     directLines: 'Direct lines',
     email: 'Email',
     linkedinValue: 'Connect professionally',
   },
   footer: {
-    tagline: 'Enterprise systems, financial workflows and business automation.',
+    tagline: "ERPNext systems, financial workflows and automation.",
     backToTop: 'Back to top',
     builtWith: 'Built with React · TypeScript · Motion',
   },
@@ -1003,20 +1003,21 @@ export const ui = {
   },
   buddy: {
     hi: 'Hi there!',
-    invite: "I'm Hazem — well, his electric self. Click me and I'll tell you my story and show you my work.",
+    invite: "I'm Hazem, or at least the electric version of me. Click me and I'll show you around.",
     invite2: "Or click any text, and I'll read it to you.",
     pauseAria: 'Pause the lightning guide',
     playAria: 'Let the lightning guide introduce Hazem',
+    noVoice: "Your browser has no English voice installed, so I'll talk in captions. Try Microsoft Edge or Chrome to hear me.",
   },
   gate: {
     question: 'How would you like to meet me?',
     intro: 'Start the intro',
-    introSub: 'My lightning self tells you my story, with voice and sound.',
+    introSub: "The electric me tells you my story, with voice and sound.",
     explore: 'Explore on my own',
-    exploreSub: 'Scroll freely. Click any text and I will read it to you.',
+    exploreSub: "Scroll around. Click any text and I'll read it to you.",
     back: 'Change language',
     great: 'Great choice!',
-    enjoy: 'Enjoy the ride! Click me any time and I will tell you more.',
+    enjoy: "Have fun. Click me whenever you want to hear more.",
   },
 }
 

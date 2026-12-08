@@ -14,6 +14,8 @@
  *    we listen *and* poll briefly.
  */
 
+import { lineKey, normalizeLine } from './voiceKey'
+
 export const ttsSupported =
   typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
 
@@ -25,6 +27,67 @@ let lastCancel = 0
 const live = new Set<SpeechSynthesisUtterance>()
 
 const norm = (lang: string) => lang.replace('_', '-').toLowerCase()
+const baseLang = () => norm(wantedLang).slice(0, 2)
+
+/* ------------------------------------------------------------------ */
+/* Recorded voice: public/voice/<lang>/<key>.mp3 (see scripts/)         */
+/* ------------------------------------------------------------------ */
+
+const recordings = new Map<string, Set<string>>()
+const loadingRecordings = new Set<string>()
+let player: HTMLAudioElement | null = null
+let stopPlayer: (() => void) | null = null
+let audioUnlocked = false
+
+function loadRecordings(lang: string) {
+  if (typeof window === 'undefined' || recordings.has(lang) || loadingRecordings.has(lang)) return
+  loadingRecordings.add(lang)
+  fetch(`${import.meta.env.BASE_URL}voice/${lang}/manifest.json`)
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data: { keys?: string[] } | null) => {
+      if (data?.keys?.length) recordings.set(lang, new Set(data.keys))
+    })
+    .catch(() => undefined)
+    .finally(() => loadingRecordings.delete(lang))
+}
+
+/** True when the current language has recorded lines. */
+export function hasRecordings() {
+  return (recordings.get(baseLang())?.size ?? 0) > 0
+}
+
+function getPlayer() {
+  if (!player) {
+    player = new Audio()
+    player.preload = 'auto'
+  }
+  return player
+}
+
+/** A 50 ms silent WAV, played inside the first click so later audio may autoplay. */
+function silentWav() {
+  const samples = 400
+  const bytes = new Uint8Array(44 + samples)
+  const view = new DataView(bytes.buffer)
+  const text = (offset: number, value: string) => [...value].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)))
+  text(0, 'RIFF')
+  view.setUint32(4, 36 + samples, true)
+  text(8, 'WAVE')
+  text(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, 8000, true)
+  view.setUint32(28, 8000, true)
+  view.setUint16(32, 1, true)
+  view.setUint16(34, 8, true)
+  text(36, 'data')
+  view.setUint32(40, samples, true)
+  bytes.fill(128, 44)
+  let binary = ''
+  bytes.forEach((b) => (binary += String.fromCharCode(b)))
+  return `data:audio/wav;base64,${btoa(binary)}`
+}
 
 function pickVoice(voices: SpeechSynthesisVoice[]) {
   const base = norm(wantedLang).slice(0, 2)
@@ -57,6 +120,8 @@ export function initVoices(preferredNames: string[], lang = 'en-US') {
   preferred = preferredNames
   wantedLang = lang
   chosen = null
+  loadRecordings('ar')
+  loadRecordings('en')
   if (!ttsSupported) return () => {}
   refreshVoices()
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices)
@@ -74,6 +139,12 @@ export function initVoices(preferredNames: string[], lang = 'en-US') {
 
 /** Must be called synchronously inside a click/tap handler. */
 export function unlockSpeech() {
+  if (!audioUnlocked && typeof window !== 'undefined') {
+    audioUnlocked = true
+    const p = getPlayer()
+    p.src = silentWav()
+    void p.play().catch(() => undefined)
+  }
   if (!ttsSupported || unlocked) return
   unlocked = true
   try {
@@ -85,7 +156,33 @@ export function unlockSpeech() {
   }
 }
 
+/* ---- "silent speech": when the browser has no voice for the language ---- */
+
+let simulating = 0 // number of simulated utterances in flight
+let simulationToken = 0
+
+/**
+ * True when this browser can actually voice the chosen language.
+ * (Chrome on Windows, for example, usually ships no Arabic voice;
+ * Microsoft Edge does.) Unknown → assume yes until voices have loaded.
+ */
+export function canVoice() {
+  return hasRecordings() || browserHasVoice()
+}
+
+/** True when the browser itself has a voice for the chosen language. */
+function browserHasVoice() {
+  if (!ttsSupported) return false
+  const voices = window.speechSynthesis.getVoices()
+  if (!voices.length) return true
+  const base = norm(wantedLang).slice(0, 2)
+  return voices.some((v) => norm(v.lang).startsWith(base))
+}
+
 export function cancelSpeech() {
+  simulationToken += 1
+  simulating = 0
+  stopPlayer?.()
   if (!ttsSupported) return
   lastCancel = performance.now()
   window.speechSynthesis.cancel()
@@ -93,7 +190,29 @@ export function cancelSpeech() {
 }
 
 export function isSpeaking() {
-  return ttsSupported && window.speechSynthesis.speaking
+  return simulating > 0 || (ttsSupported && window.speechSynthesis.speaking)
+}
+
+/**
+ * Plays a line "silently": word events fire at a natural reading pace, so the
+ * captions light up and the character's mouth talks even without a voice.
+ */
+async function simulateChunk(text: string, opts: SpeakOptions) {
+  const token = simulationToken
+  const rate = opts.rate ?? 1
+  const words = [...text.matchAll(/\S+/g)]
+  simulating += 1
+  try {
+    for (const match of words) {
+      if (token !== simulationToken || (opts.isAlive && !opts.isAlive())) return
+      const start = match.index ?? 0
+      opts.onWord?.(start, start + match[0].length)
+      const ms = (170 + match[0].length * 42) / rate
+      await new Promise((r) => window.setTimeout(r, ms))
+    }
+  } finally {
+    if (token === simulationToken) simulating = Math.max(0, simulating - 1)
+  }
 }
 
 type SpeakOptions = {
@@ -103,9 +222,80 @@ type SpeakOptions = {
   isAlive?: () => boolean
 }
 
+/**
+ * Plays the recording of a line. Word events are spread across the audio by
+ * position in the text, so captions light up in step with the voice.
+ * Resolves false if the browser refused to play it.
+ */
+async function playRecorded(text: string, key: string, opts: SpeakOptions) {
+  const token = simulationToken
+  const p = getPlayer()
+  const words = [...text.matchAll(/\S+/g)].map((m) => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length }))
+  let played = true
+  simulating += 1
+  try {
+    await new Promise<void>((resolve) => {
+      let settled = false
+      let next = 0
+      const timer = window.setInterval(() => {
+        if (token !== simulationToken || (opts.isAlive && !opts.isAlive())) {
+          p.pause()
+          finish()
+          return
+        }
+        const duration = p.duration
+        if (!duration || !Number.isFinite(duration)) return
+        const progress = p.currentTime / duration
+        while (next < words.length && words[next].start / text.length <= progress + 0.02) {
+          opts.onWord?.(words[next].start, words[next].end)
+          next += 1
+        }
+      }, 50)
+      const watchdog = window.setTimeout(() => finish(), 30000)
+      function finish() {
+        if (settled) return
+        settled = true
+        window.clearInterval(timer)
+        window.clearTimeout(watchdog)
+        p.onended = null
+        p.onerror = null
+        if (stopPlayer === stop) stopPlayer = null
+        resolve()
+      }
+      function stop() {
+        p.pause()
+        finish()
+      }
+      stopPlayer = stop
+      p.onended = () => finish()
+      p.onerror = () => {
+        played = false
+        finish()
+      }
+      p.src = `${import.meta.env.BASE_URL}voice/${baseLang()}/${key}.mp3`
+      p.play().catch(() => {
+        played = false
+        finish()
+      })
+    })
+  } finally {
+    if (token === simulationToken) simulating = Math.max(0, simulating - 1)
+  }
+  return played
+}
+
 /** Speaks one short chunk of text and resolves when it ends (or is cancelled). */
 export async function speakChunk(text: string, opts: SpeakOptions = {}) {
-  if (!ttsSupported) return
+  // A recorded voice (natural, works in every browser) wins when there is one.
+  const key = lineKey(text)
+  if (recordings.get(baseLang())?.has(key)) {
+    if (await playRecorded(normalizeLine(text), key, opts)) return
+    if (opts.isAlive && !opts.isAlive()) return
+  }
+  if (!browserHasVoice()) {
+    await simulateChunk(text, opts)
+    return
+  }
   const sinceCancel = performance.now() - lastCancel
   if (sinceCancel < 120) await new Promise((r) => window.setTimeout(r, 120 - sinceCancel))
   if (opts.isAlive && !opts.isAlive()) return
@@ -147,32 +337,4 @@ export async function speakChunk(text: string, opts: SpeakOptions = {}) {
   })
 }
 
-/** Splits text into natural, short chunks (sentences; long ones at commas). */
-export function chunkText(text: string) {
-  const sentences = (text.match(/[^.!?؟]+[.!?؟]+["')\]»]*\s*|[^.!?؟]+$/g) ?? [text]).map((s) => s.trim()).filter(Boolean)
-  const out: string[] = []
-  for (const sentence of sentences) {
-    if (sentence.length <= 220) {
-      out.push(sentence)
-      continue
-    }
-    // Very long sentences stall some engines; break at commas.
-    let current = ''
-    const parts = sentence.split(/([,،])\s+/).reduce<string[]>((acc, part, i) => {
-      // keep each comma (Latin or Arabic) attached to the phrase before it
-      if (i % 2 === 1) acc[acc.length - 1] += part
-      else acc.push(part)
-      return acc
-    }, [])
-    for (const part of parts) {
-      if ((current + ' ' + part).trim().length > 200 && current) {
-        out.push(current.trim())
-        current = part
-      } else {
-        current = `${current} ${part}`
-      }
-    }
-    if (current.trim()) out.push(current.trim())
-  }
-  return out
-}
+export { chunkText } from './voiceKey'

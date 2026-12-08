@@ -29,6 +29,7 @@ import {
 } from '../../lib/narration'
 import { strike, type SpeakRequest } from '../Electric/ElectricLayer'
 import LightningBuddy from './LightningBuddy'
+import NoVoiceHint from './NoVoiceHint'
 
 type Status = 'idle' | 'playing' | 'paused'
 type Mode = 'tour' | 'snippet'
@@ -411,6 +412,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
             )
           })}
         </p>
+        <NoVoiceHint className="mt-3" />
       </div>
     )
 

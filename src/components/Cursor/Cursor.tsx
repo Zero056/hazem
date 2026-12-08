@@ -98,7 +98,7 @@ export default function Cursor() {
   const size = labelled ? 78 : state.hovering ? 52 : 32
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[110] hidden md:block">
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[200] hidden md:block">
       <motion.div
         className="absolute left-0 top-0 rounded-full bg-gold"
         style={{

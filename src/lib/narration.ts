@@ -39,6 +39,24 @@ export function getAnchor(): Element | null {
   return el && el.isConnected ? el : null
 }
 
+/* ---- is the character talking? ---- */
+
+/*
+ * Set by whoever is "speaking" (the gate, the story, the narrator) for as long
+ * as a line is being said or captioned. The mouth follows this, so it talks
+ * even when a browser voice is missing or silent.
+ */
+const talkers = new Set<string>()
+
+export function setTalking(who: string, on: boolean) {
+  if (on) talkers.add(who)
+  else talkers.delete(who)
+}
+
+export function isTalking() {
+  return talkers.size > 0
+}
+
 /* ---- the character's emotions ---- */
 
 export type Mood = 'neutral' | 'happy' | 'excited' | 'proud' | 'curious' | 'love' | 'surprised' | 'sleepy' | 'wink'
