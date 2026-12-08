@@ -1,57 +1,103 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { isTalking, onPulse, type Mood } from '../../lib/narration'
-import { isSpeaking } from '../../lib/voice'
+import { getVoiceLevel, isSpeaking, onSpokenWord } from '../../lib/voice'
 
 /**
- * Hazem's lightning character — a living lightning bolt.
+ * Zer0 — Hazem's electric side: "Z0" written in one smooth stroke.
  *
- * No body, no limbs: just the bolt, alive. Its outline bends and breathes,
- * its tail wiggles and trails behind when it flies, current flows around its
- * edge, sparks orbit it, and it hops, leans, shakes or droops with its mood.
- * The face has big expressive eyes (open, wide, happy, star, heart, sleepy,
- * wink) that follow the pointer and blink, brows that act, and a mouth that
- * really talks — cycling through mouth shapes (A, O, E, M) with teeth and
- * tongue whenever the character is speaking or captioning.
+ * The line draws a Z (top bar, diagonal, bottom bar), and the bottom bar flows
+ * straight on into a round 0, like a signature. The face lives inside the 0:
+ * two 0s for eyes and a Z for a mouth that talks. A bolt of lightning
+ * crackles in the middle, between the Z and the 0. Current flows along the
+ * stroke, sparks fly off the Z's free end, and a bolt rises from the 0.
+ *
+ * Lip-sync:
+ *  - a recorded voice is followed by its real sound (loud opens the mouth,
+ *    bright sounds widen it, dark ones round it);
+ *  - a browser voice shapes the mouth syllable by syllable for each word;
+ *  - captions without a voice get a natural talking rhythm.
  */
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
-export const VIEW_W = 160
-export const VIEW_H = 220
+export const VIEW_W = 220
+export const VIEW_H = 200
 
-/** The bolt, clockwise from the top-left corner. */
-const BOLT: [number, number][] = [
-  [70, 6],
-  [138, 6],
-  [104, 84],
-  [146, 84],
-  [58, 214],
-  [82, 122],
-  [22, 122],
-]
-const EYE_L = { x: 61, y: 78 }
-const EYE_R = { x: 92, y: 78 }
-const MOUTH = { x: 79, y: 102 }
+const INK = '#0B2236'
+const FILL = '#5ED3FF'
+const FACE = '#E6F9FF'
+const SPARK = '#FFE14D'
 
-/** Polygon → path with softly rounded corners. */
-function rounded(points: [number, number][], radius: number) {
-  const n = points.length
-  let d = ''
-  for (let i = 0; i < n; i += 1) {
-    const [px, py] = points[(i - 1 + n) % n]
-    const [cx, cy] = points[i]
-    const [nx, ny] = points[(i + 1) % n]
-    const l1 = Math.hypot(px - cx, py - cy)
-    const l2 = Math.hypot(nx - cx, ny - cy)
-    const r1 = Math.min(radius / l1, 0.45)
-    const r2 = Math.min(radius / l2, 0.45)
-    const ax = cx + (px - cx) * r1
-    const ay = cy + (py - cy) * r1
-    const bx = cx + (nx - cx) * r2
-    const by = cy + (ny - cy) * r2
-    d += `${i ? 'L' : 'M'}${ax.toFixed(1)} ${ay.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)} `
+/* ---- the stroke ---- */
+const TOP_Y = 46
+const BOTTOM_Y = 178
+const O = { x: 146, rx: 50 } // the 0's centre x and half-width
+const FREE_END = { x: 14, y: TOP_Y } // the Z's free top-left end
+const STROKE = 22
+
+/* The face lives inside the 0: two 0s for eyes, a Z for a mouth. */
+const EYE_L = { x: 131, y: 96 }
+const EYE_R = { x: 162, y: 96 }
+const BROW_L_Y = 77
+const BROW_R_Y = 77
+const BROW_Y = 77
+const MOUTH = { x: 147, y: 138 }
+
+/** Lightning in the middle, between the Z and the 0. */
+const MID_BOLT = 'M80 88 L71 108 L77 108 L70 128 L85 104 L79 104 L86 88 Z'
+
+/** The bolt rising from the top of the 0. */
+const TOP_BOLT = 'M158 52 L170 24 L163 24 L178 -4 L175 13 L183 13 L171 52 Z'
+
+/** One continuous, smooth stroke: Z → its bottom bar flows into a round 0. */
+function glyphPath(_j: number[], stretch: number) {
+  const top = TOP_Y - stretch
+  const bot = BOTTOM_Y + stretch
+  const cy = (top + bot) / 2
+  const ky = 0.552 * ((bot - top) / 2) // Bézier circle handles
+  const kx = 0.552 * O.rx
+  const left = O.x - O.rx
+  const right = O.x + O.rx
+  return (
+    `M${FREE_END.x} ${top} L62 ${top} Q78 ${top} 70 ${top + 14} ` + // Z top bar, round corner
+    `L26 ${bot - 14} Q20 ${bot} 36 ${bot} ` + // diagonal, round corner
+    `L${O.x} ${bot} ` + // bottom bar running into the 0
+    `C${O.x + kx} ${bot} ${right} ${cy + ky} ${right} ${cy} ` + // up the right side
+    `C${right} ${cy - ky} ${O.x + kx} ${top} ${O.x} ${top} ` + // over the top
+    `C${O.x - kx} ${top} ${left} ${cy - ky} ${left} ${cy} ` + // down the left side
+    `C${left} ${cy + ky} ${O.x - kx} ${bot} ${O.x} ${bot}` // back to the bottom
+  )
+}
+
+/** The inside of the 0, where the face lives. */
+function counterPath(_j: number[], stretch: number) {
+  const top = TOP_Y - stretch
+  const bot = BOTTOM_Y + stretch
+  const cy = (top + bot) / 2
+  const ky = 0.552 * ((bot - top) / 2)
+  const kx = 0.552 * O.rx
+  const left = O.x - O.rx
+  const right = O.x + O.rx
+  return (
+    `M${O.x} ${bot} C${O.x + kx} ${bot} ${right} ${cy + ky} ${right} ${cy} ` +
+    `C${right} ${cy - ky} ${O.x + kx} ${top} ${O.x} ${top} ` +
+    `C${O.x - kx} ${top} ${left} ${cy - ky} ${left} ${cy} ` +
+    `C${left} ${cy + ky} ${O.x - kx} ${bot} ${O.x} ${bot} Z`
+  )
+}
+
+/** A jagged lightning line between two points, fresh each call. */
+function jaggedLine(ax: number, ay: number, bx: number, by: number, steps: number, chaos: number) {
+  const len = Math.hypot(bx - ax, by - ay) || 1
+  const nx = -(by - ay) / len
+  const ny = (bx - ax) / len
+  const pts: string[] = []
+  for (let i = 0; i <= steps; i += 1) {
+    const k = i / steps
+    const kick = i === 0 || i === steps ? 0 : (Math.random() - 0.5) * chaos
+    pts.push(`${(ax + (bx - ax) * k + nx * kick).toFixed(1)} ${(ay + (by - ay) * k + ny * kick).toFixed(1)}`)
   }
-  return `${d}Z`
+  return `M${pts.join(' L')}`
 }
 
 type EyeKind = 'open' | 'wide' | 'happy' | 'heart' | 'closed' | 'star'
@@ -62,67 +108,86 @@ type Look = {
   /** brow raise L/R (px), tilt L/R (deg) */
   brow: [number, number, number, number]
   mouth: MouthKind
-  blush: number
   emote: string | null
 }
 
 const LOOKS: Record<Mood, Look> = {
-  neutral: { eyes: ['open', 'open'], brow: [0, 0, 0, 0], mouth: 'smile', blush: 0.35, emote: null },
-  happy: { eyes: ['happy', 'happy'], brow: [2, 2, 0, 0], mouth: 'grin', blush: 0.9, emote: null },
-  excited: { eyes: ['star', 'star'], brow: [5, 5, 0, 0], mouth: 'grin', blush: 0.75, emote: '✦' },
-  proud: { eyes: ['open', 'open'], brow: [1, 1, 10, -10], mouth: 'smirk', blush: 0.45, emote: '✦' },
-  curious: { eyes: ['open', 'open'], brow: [7, 0, -8, 0], mouth: 'o', blush: 0.3, emote: '?' },
-  love: { eyes: ['heart', 'heart'], brow: [3, 3, 0, 0], mouth: 'grin', blush: 1, emote: '♥' },
-  surprised: { eyes: ['wide', 'wide'], brow: [8, 8, 0, 0], mouth: 'o', blush: 0.3, emote: '!' },
-  sleepy: { eyes: ['closed', 'closed'], brow: [-2, -2, 0, 0], mouth: 'flat', blush: 0.2, emote: 'z' },
-  wink: { eyes: ['open', 'happy'], brow: [2, 0, 0, 0], mouth: 'grin', blush: 0.65, emote: null },
+  neutral: { eyes: ['open', 'open'], brow: [0, 0, 0, 0], mouth: 'smile', emote: null },
+  happy: { eyes: ['happy', 'happy'], brow: [2, 2, 0, 0], mouth: 'grin', emote: null },
+  excited: { eyes: ['star', 'star'], brow: [5, 5, 0, 0], mouth: 'grin', emote: '✦' },
+  proud: { eyes: ['open', 'open'], brow: [1, 1, 10, -10], mouth: 'smirk', emote: '✦' },
+  curious: { eyes: ['open', 'open'], brow: [7, 0, -8, 0], mouth: 'o', emote: '?' },
+  love: { eyes: ['heart', 'heart'], brow: [3, 3, 0, 0], mouth: 'grin', emote: '♥' },
+  surprised: { eyes: ['wide', 'wide'], brow: [8, 8, 0, 0], mouth: 'o', emote: '!' },
+  sleepy: { eyes: ['closed', 'closed'], brow: [-2, -2, 0, 0], mouth: 'flat', emote: 'z' },
+  wink: { eyes: ['open', 'happy'], brow: [2, 0, 0, 0], mouth: 'grin', emote: null },
 }
 
-/** Mouth shapes while talking: [openness, width]. */
-const VISEMES: Record<string, [number, number]> = {
+/** Mouth shapes: [openness, width]. */
+const SHAPES: Record<string, [number, number]> = {
   A: [1, 1],
-  O: [0.8, 0.62],
-  E: [0.5, 1.25],
-  U: [0.55, 0.55],
-  M: [0.04, 0.9],
+  E: [0.55, 1.25],
+  I: [0.4, 1.2],
+  O: [0.85, 0.62],
+  U: [0.55, 0.5],
 }
-const VISEME_ORDER = ['A', 'E', 'O', 'M', 'A', 'U', 'E', 'A', 'M', 'O']
+const FALLBACK_ORDER = ['A', 'E', 'O', 'A', 'U', 'E', 'I', 'A', 'O']
+
+/** Rough syllables of a word, each with the mouth shape of its vowel. */
+function syllableShapes(word: string): string[] {
+  const w = word.toLowerCase()
+  if (/[؀-ۿ]/.test(w)) {
+    const letters = w.replace(/[^؀-ۿ]/g, '')
+    const count = Math.max(1, Math.round(letters.length / 2.3))
+    return Array.from({ length: count }, (_, i) => {
+      const ch = letters[Math.min(letters.length - 1, Math.round((i + 0.5) * (letters.length / count)))]
+      return ch === 'و' ? 'U' : ch === 'ي' ? 'I' : ch === 'ا' || ch === 'آ' ? 'A' : i % 2 ? 'E' : 'A'
+    })
+  }
+  const groups = w.replace(/[^a-z]/g, '').match(/[aeiouy]+/g) ?? ['a']
+  const trimmed = groups.length > 1 && /e$/.test(w) ? groups.slice(0, -1) : groups
+  return trimmed.map((g) => (g.includes('o') ? 'O' : g.includes('u') ? 'U' : g.includes('i') || g === 'y' ? 'I' : g.includes('e') ? 'E' : 'A'))
+}
+
+/** The mouth is a Z. `open` makes it taller, `width` wider. */
+function zMouth(open: number, width: number, tilt = 0) {
+  const { x, y } = MOUTH
+  const w = 12 * width
+  const h = 2.5 + open * 9
+  return (
+    `M${(x - w).toFixed(1)} ${(y - h + tilt).toFixed(1)} ` +
+    `L${(x + w).toFixed(1)} ${(y - h - tilt).toFixed(1)} ` +
+    `L${(x - w).toFixed(1)} ${(y + h + tilt).toFixed(1)} ` +
+    `L${(x + w).toFixed(1)} ${(y + h - tilt).toFixed(1)}`
+  )
+}
 
 function talkMouth(open: number, width: number) {
-  const { x, y } = MOUTH
-  const w = 15 * width
-  const top = y - 2 - open * 2.5
-  const bottom = y + 2 + open * 16
-  const dip = y + (bottom - y) * 1.28
-  return `M${(x - w).toFixed(1)} ${y} Q${x} ${top.toFixed(1)} ${(x + w).toFixed(1)} ${y} C${(x + w * 0.9).toFixed(1)} ${dip.toFixed(1)} ${(x - w * 0.9).toFixed(1)} ${dip.toFixed(1)} ${(x - w).toFixed(1)} ${y} Z`
+  return zMouth(open, width)
 }
 
+/** The Z mouth at rest, shaped by the mood. */
 function restMouth(kind: MouthKind): { d: string; filled: boolean } {
-  const { x, y } = MOUTH
   switch (kind) {
     case 'grin':
-      return { d: `M${x - 15} ${y - 1} Q${x} ${y + 2} ${x + 15} ${y - 1} Q${x + 13} ${y + 15} ${x} ${y + 15} Q${x - 13} ${y + 15} ${x - 15} ${y - 1} Z`, filled: true }
+      return { d: zMouth(0.35, 1.3), filled: false }
     case 'o':
-      return { d: `M${x} ${y - 2} a6 7.5 0 1 0 0.01 0 Z`, filled: true }
+      return { d: zMouth(0.9, 0.6), filled: false }
     case 'flat':
-      return { d: `M${x - 8} ${y + 3} L${x + 8} ${y + 3}`, filled: false }
+      return { d: zMouth(-0.22, 0.8), filled: false }
     case 'smirk':
-      return { d: `M${x - 12} ${y + 2} Q${x + 2} ${y + 8} ${x + 14} ${y - 4}`, filled: false }
+      return { d: zMouth(0.15, 1, 3), filled: false }
     default:
-      return { d: `M${x - 13} ${y} Q${x} ${y + 10} ${x + 13} ${y}`, filled: false }
+      return { d: zMouth(0.12, 1), filled: false }
   }
 }
 
-function star(cx: number, cy: number, r: number) {
-  const pts: string[] = []
-  for (let i = 0; i < 10; i += 1) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5
-    const rr = i % 2 ? r * 0.45 : r
-    pts.push(`${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`)
-  }
-  return pts.join(' ')
-}
-
+/**
+ * Zer0's eyes are two 0s: inked rings with a pupil that looks around inside.
+ * They blink by squashing and change with emotion: happy squints, a glowing
+ * yellow 0 when excited, pink hearts when in love, big 0s when surprised,
+ * closed lines when sleepy.
+ */
 function Eye({
   kind,
   cx,
@@ -136,34 +201,44 @@ function Eye({
   eyeRef: React.Ref<SVGGElement>
   pupilRef: React.Ref<SVGGElement>
 }) {
-  const ink = '#06223A'
-  if (kind === 'happy')
-    return <path d={`M${cx - 9} ${cy + 3} Q${cx} ${cy - 9} ${cx + 9} ${cy + 3}`} stroke={ink} strokeWidth="3.6" strokeLinecap="round" fill="none" />
   if (kind === 'closed')
-    return <path d={`M${cx - 9} ${cy + 2} Q${cx} ${cy + 8} ${cx + 9} ${cy + 2}`} stroke={ink} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+    return (
+      <g ref={eyeRef}>
+        <path d={`M${cx - 8} ${cy + 2} Q${cx} ${cy + 8} ${cx + 8} ${cy + 2}`} stroke={INK} strokeWidth="4.2" strokeLinecap="round" fill="none" />
+      </g>
+    )
+  if (kind === 'happy')
+    return (
+      <g ref={eyeRef}>
+        <path d={`M${cx - 8} ${cy + 4} Q${cx} ${cy - 9} ${cx + 8} ${cy + 4}`} stroke={INK} strokeWidth="4.4" strokeLinecap="round" fill="none" />
+      </g>
+    )
   if (kind === 'heart')
     return (
-      <path
-        className="buddy-heart"
-        d={`M${cx} ${cy + 9} C${cx - 14} ${cy - 1} ${cx - 9} ${cy - 13} ${cx} ${cy - 5} C${cx + 9} ${cy - 13} ${cx + 14} ${cy - 1} ${cx} ${cy + 9} Z`}
-        fill="#FF4F93"
-        stroke={ink}
-        strokeWidth="1.4"
-        style={{ transformOrigin: `${cx}px ${cy}px` }}
-      />
-    )
-  if (kind === 'star')
-    return (
-      <polygon className="buddy-star" points={star(cx, cy, 11)} fill="#FFE66B" stroke={ink} strokeWidth="1.4" strokeLinejoin="round" style={{ transformOrigin: `${cx}px ${cy}px` }} />
+      <g ref={eyeRef}>
+        <path
+          className="buddy-heart"
+          d={`M${cx} ${cy + 10} C${cx - 15} ${cy - 1} ${cx - 9} ${cy - 14} ${cx} ${cy - 6} C${cx + 9} ${cy - 14} ${cx + 15} ${cy - 1} ${cx} ${cy + 10} Z`}
+          fill="#FF4F93"
+          stroke={INK}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+          style={{ transformOrigin: `${cx}px ${cy}px` }}
+        />
+      </g>
     )
   const wide = kind === 'wide'
+  const glow = kind === 'star'
+  const rx = wide ? 10 : 8
+  const ry = wide ? 13.5 : 11
   return (
-    <g ref={eyeRef}>
-      <ellipse cx={cx} cy={cy} rx={wide ? 11 : 9.5} ry={wide ? 13 : 11.5} fill="#FFFFFF" stroke={ink} strokeWidth="1.6" />
+    <g ref={eyeRef} className={glow ? 'buddy-star' : undefined} style={{ transformOrigin: `${cx}px ${cy}px` }}>
+      {/* the 0 */}
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={glow ? '#FFF6B0' : '#FFFFFF'} stroke={INK} strokeWidth="4.6" />
+      {glow ? <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={SPARK} strokeWidth="2" /> : null}
       <g ref={pupilRef}>
-        <circle cx={cx} cy={cy + 1} r={wide ? 4.4 : 5.6} fill={ink} />
-        <circle cx={cx + 2} cy={cy - 1.6} r="2" fill="#FFFFFF" />
-        <circle cx={cx - 1.6} cy={cy + 3} r="0.9" fill="#FFFFFF" />
+        <ellipse cx={cx} cy={cy + 1} rx={wide ? 3.2 : 3.8} ry={wide ? 4.2 : 5} fill={INK} />
+        <circle cx={cx + 1.4} cy={cy - 1.4} r="1.3" fill="#FFFFFF" />
       </g>
     </g>
   )
@@ -172,7 +247,7 @@ function Eye({
 /** Live inputs from whoever is moving the character around. */
 export type FigureDrive = {
   mood: Mood
-  /** horizontal velocity (px/frame): the tail trails, the body leans */
+  /** horizontal velocity (px/frame): the body leans, the top bolt trails */
   vx: number
   speed: number
   /** -1 = presenting something on the left, +1 = on the right */
@@ -197,9 +272,15 @@ export default function LightningFigure({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const bodyRef = useRef<SVGGElement | null>(null)
-  const boltRef = useRef<SVGPathElement | null>(null)
-  const edgeRef = useRef<SVGPathElement | null>(null)
-  const faceRef = useRef<SVGGElement | null>(null)
+  const counterRef = useRef<SVGPathElement | null>(null)
+  const inkRef = useRef<SVGPathElement | null>(null)
+  const fillRef = useRef<SVGPathElement | null>(null)
+  const glossRef = useRef<SVGPathElement | null>(null)
+  const currentRef = useRef<SVGPathElement | null>(null)
+  const sparkRefs = useRef<(SVGPathElement | null)[]>([])
+  const boltRef = useRef<SVGGElement | null>(null)
+  const midBoltRef = useRef<SVGGElement | null>(null)
+  const midGlowRef = useRef<SVGPathElement | null>(null)
   const mouthRef = useRef<SVGPathElement | null>(null)
   const mouthClipRef = useRef<SVGPathElement | null>(null)
   const insideRef = useRef<SVGGElement | null>(null)
@@ -210,13 +291,20 @@ export default function LightningFigure({
   const eyeR = useRef<SVGGElement | null>(null)
   const browL = useRef<SVGPathElement | null>(null)
   const browR = useRef<SVGPathElement | null>(null)
-  const cheeks = useRef<SVGGElement | null>(null)
-  const sparks = useRef<(SVGCircleElement | null)[]>([])
+  const orbit = useRef<(SVGPathElement | null)[]>([])
   const energy = useRef(0)
+  const word = useRef<{ at: number; ms: number; shapes: string[] } | null>(null)
   const [mood, setMood] = useState<Mood>(drive.current.mood)
   const [emotes, setEmotes] = useState<{ id: number; char: string; x: number }[]>([])
 
   useEffect(() => onPulse((amount) => (energy.current = Math.min(1, energy.current + amount))), [])
+  useEffect(
+    () =>
+      onSpokenWord(({ word: text, ms }) => {
+        word.current = { at: performance.now(), ms: clamp(ms, 140, 900), shapes: syllableShapes(text) }
+      }),
+    [],
+  )
 
   // Floating emotes while a mood calls for them.
   useEffect(() => {
@@ -226,7 +314,7 @@ export default function LightningFigure({
     const timers: number[] = []
     const spawn = () => {
       id += 1
-      const item = { id, char, x: 55 + Math.random() * 30 }
+      const item = { id, char, x: 60 + Math.random() * 28 }
       setEmotes((list) => [...list.slice(-4), item])
       timers.push(window.setTimeout(() => setEmotes((list) => list.filter((e) => e.id !== item.id)), 1800))
     }
@@ -241,20 +329,22 @@ export default function LightningFigure({
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const pointer = { x: -1, y: -1 }
+    const jitter = Array.from({ length: 9 }, () => 0)
     const st = {
       smooth: 0,
       open: 0,
       width: 1,
-      visemeAt: 0,
-      visemeIndex: 0,
+      fallbackAt: 0,
+      fallbackIndex: 0,
       lookX: 0,
       lookY: 0,
       blinkAt: performance.now() + 2000,
       blinkUntil: 0,
       brow: [0, 0, 0, 0],
-      blush: 0.35,
       shownMood: drive.current.mood,
       lean: 0,
+      nextBoil: 0,
+      nextArc: 0,
     }
     let frame = 0
 
@@ -267,29 +357,26 @@ export default function LightningFigure({
         setMood(m)
       }
       const look = LOOKS[m]
-      const talking = isTalking() || isSpeaking() || energy.current > 0.16
-      if (talking) energy.current = Math.max(energy.current, 0.25 + Math.random() * 0.15)
+      const voice = getVoiceLevel()
+      const talking = isTalking() || isSpeaking() || voice !== null
       st.smooth += (energy.current - st.smooth) * 0.25
       const e = st.smooth
       const r = reduced ? 0 : 1
 
-      /* --- the bolt breathes, bends and wiggles its tail --- */
-      const swayTop = r * (Math.sin(t * 1.6) * 3 + clamp(d.vx, -12, 12) * 0.5)
-      const tailX = r * (Math.sin(t * 3.2) * 6 - clamp(d.vx, -14, 14) * 1.6)
-      const tailY = r * Math.sin(t * 2.4) * 3
-      const breathe = r * (Math.sin(t * 2.1) * 2 + (talking ? Math.sin(t * 9) * 1.5 : 0))
-      const pts = BOLT.map(([x, y], i): [number, number] => {
-        if (i === 0 || i === 1) return [x + swayTop, y]
-        if (i === 4) return [x + tailX, y + tailY]
-        if (i === 3) return [x + breathe, y]
-        if (i === 6) return [x - breathe, y]
-        return [x, y]
-      })
-      const path = rounded(pts, 9)
-      boltRef.current?.setAttribute('d', path)
-      edgeRef.current?.setAttribute('d', path)
+      /* --- the glyph: a slightly wobbly hand-drawn line that breathes --- */
+      if (now > st.nextBoil) {
+        st.nextBoil = now + 130
+        for (let i = 0; i < jitter.length; i += 1) jitter[i] = 0
+      }
+      const stretch = st.open * 2.5 + r * Math.sin(t * 2.1) * 1.2
+      const glyph = glyphPath(jitter, stretch)
+      inkRef.current?.setAttribute('d', glyph)
+      fillRef.current?.setAttribute('d', glyph)
+      glossRef.current?.setAttribute('d', glyph)
+      currentRef.current?.setAttribute('d', glyph)
+      counterRef.current?.setAttribute('d', counterPath(jitter, stretch))
 
-      /* --- whole-body motion per mood --- */
+      /* --- whole-body acting per mood --- */
       let hop = 0
       let rot = 0
       let sx = 1
@@ -308,10 +395,10 @@ export default function LightningFigure({
         }
         case 'proud':
           rot = -5
-          sy = 1.04
+          sy = 1.03
           break
         case 'curious':
-          rot = -10 + Math.sin(t * 1.5) * 2
+          rot = -9 + Math.sin(t * 1.5) * 2
           break
         case 'love':
           hop = Math.sin(t * 2) * 4
@@ -320,12 +407,12 @@ export default function LightningFigure({
         case 'surprised':
           hop = -9
           rot = Math.sin(t * 38) * 3
-          sy = 1.06
+          sy = 1.05
           sx = 0.96
           break
         case 'sleepy':
-          rot = 11
-          sy = 0.95
+          rot = 9
+          sy = 0.96
           hop = Math.sin(t * 1.2) * 2
           break
         case 'wink':
@@ -335,52 +422,103 @@ export default function LightningFigure({
           hop = Math.sin(t * 1.6) * 3
       }
       if (talking) {
-        rot += Math.sin(t * 4.5) * 2.5
-        sy += st.open * 0.035
+        rot += Math.sin(t * 4.5) * 1.8
+        hop -= st.open * 2
       }
-      const leanTo = d.pointing ? d.pointDir * 9 : 0
+      const leanTo = (d.pointing ? d.pointDir * 9 : 0) + clamp(d.vx, -12, 12) * 0.8
       st.lean += (leanTo - st.lean) * 0.08
       rot += st.lean
       bodyRef.current?.setAttribute(
         'transform',
-        `translate(80 ${(205 + hop * r).toFixed(2)}) rotate(${(rot * r).toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-80 -205)`,
+        `translate(108 190) translate(0 ${(hop * r).toFixed(2)}) rotate(${(rot * r).toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-108 -190)`,
       )
-      faceRef.current?.setAttribute('transform', `translate(${(swayTop * 0.5).toFixed(2)} 0)`)
+
+      /* --- lightning: the strokes glow with power, sparks fly off the free end --- */
+      const power = clamp(e + st.open * 0.8 + (m === 'excited' || m === 'surprised' ? 0.5 : 0), 0, 1)
+      fillRef.current?.setAttribute('stroke', talking && st.open > 0.5 ? '#8CE4FF' : FILL)
+      // The middle bolt flickers, and flares with every loud syllable.
+      const flare = 1 + power * 0.18 + (r ? Math.sin(t * 17) * 0.03 : 0)
+      midBoltRef.current?.setAttribute('transform', `translate(78 108) scale(${flare.toFixed(3)}) rotate(${(r * Math.sin(t * 3) * 4).toFixed(2)}) translate(-78 -108)`)
+      midBoltRef.current?.setAttribute('opacity', r && Math.random() < 0.04 ? '0.5' : '1')
+      midGlowRef.current?.setAttribute('opacity', (0.35 + power * 0.6).toFixed(2))
+      if (now > st.nextArc) {
+        st.nextArc = now + (r ? 80 + Math.random() * 70 - power * 30 : 500)
+        sparkRefs.current.forEach((el, i) => {
+          if (!el) return
+          if (!r || Math.random() > 0.45 + power * 0.5) {
+            el.setAttribute('opacity', '0')
+            return
+          }
+          const angle = Math.PI + (i - 1) * 0.55 + (Math.random() - 0.5) * 0.5
+          const len = 12 + Math.random() * 14 + power * 12
+          el.setAttribute(
+            'd',
+            jaggedLine(FREE_END.x - 6, FREE_END.y, FREE_END.x - 6 + Math.cos(angle) * len, FREE_END.y + Math.sin(angle) * len, 4, 7),
+          )
+          el.setAttribute('opacity', '1')
+        })
+      }
+
+      let bolt = -clamp(d.vx, -14, 14) * 1.6 + Math.sin(t * 2) * 4
+      let boltScale = 1
+      if (m === 'excited') bolt += Math.sin(t * 22) * 12
+      else if (m === 'surprised') {
+        bolt = 0
+        boltScale = 1.3
+      } else if (m === 'sleepy') bolt = 50
+      else if (m === 'curious') bolt = -16
+      if (talking) bolt += Math.sin(t * 9) * 5 * (0.4 + st.open)
+      boltRef.current?.setAttribute(
+        'transform',
+        `translate(168 50) rotate(${(bolt * (r || 0.3)).toFixed(2)}) scale(${(boltScale * (1 + (r ? Math.sin(t * 13) * 0.04 : 0))).toFixed(3)}) translate(-168 -50)`,
+      )
 
       const wrap = wrapRef.current
-      if (wrap) wrap.style.filter = `drop-shadow(0 0 ${12 + e * 18}px rgba(59,201,255,${0.55 + e * 0.4}))`
+      if (wrap) wrap.style.filter = `drop-shadow(0 0 ${10 + e * 16}px rgba(59,201,255,${0.5 + e * 0.4}))`
 
-      /* --- mouth: real talking shapes --- */
-      if (talking) {
-        if (now > st.visemeAt) {
-          st.visemeAt = now + 75 + Math.random() * 85
-          st.visemeIndex = (st.visemeIndex + 1 + (Math.random() < 0.3 ? 1 : 0)) % VISEME_ORDER.length
+      /* --- lip-sync --- */
+      let openTo = 0
+      let widthTo = 1
+      const w = word.current
+      if (voice) {
+        openTo = clamp((voice.level - 0.012) * 7.5, 0, 1)
+        widthTo = clamp(0.58 + voice.bright * 1.5, 0.5, 1.3)
+      } else if (w && now - w.at < w.ms) {
+        const phase = ((now - w.at) / w.ms) * w.shapes.length
+        const index = Math.min(w.shapes.length - 1, Math.floor(phase))
+        const [o, wd] = SHAPES[w.shapes[index]] ?? SHAPES.A
+        openTo = Math.pow(Math.sin((phase - index) * Math.PI), 0.7) * o
+        widthTo = wd
+      } else if (talking && (!w || now - w.at > 450)) {
+        if (now > st.fallbackAt) {
+          st.fallbackAt = now + 90 + Math.random() * 90
+          st.fallbackIndex = (st.fallbackIndex + 1) % FALLBACK_ORDER.length
         }
-        const [o, w] = VISEMES[VISEME_ORDER[st.visemeIndex]]
-        st.open += (clamp(o * (0.75 + e * 0.4), 0, 1) - st.open) * 0.45
-        st.width += (w - st.width) * 0.45
-      } else {
-        st.open += (0 - st.open) * 0.3
-        st.width += (1 - st.width) * 0.3
+        const [o, wd] = SHAPES[FALLBACK_ORDER[st.fallbackIndex]]
+        openTo = o * (Math.random() < 0.18 ? 0.1 : 0.85)
+        widthTo = wd
       }
+      st.open += (openTo - st.open) * 0.5
+      st.width += (widthTo - st.width) * 0.4
+
       const mouth = mouthRef.current
       if (mouth) {
         if (st.open > 0.06) {
           const dm = talkMouth(st.open, st.width)
           mouth.setAttribute('d', dm)
-          mouth.setAttribute('fill', '#06223A')
+          mouth.setAttribute('fill', 'none')
           mouthClipRef.current?.setAttribute('d', dm)
-          insideRef.current?.setAttribute('opacity', st.open > 0.3 ? '1' : '0')
-          tongueRef.current?.setAttribute('cy', (MOUTH.y + 4 + st.open * 13).toFixed(1))
-          tongueRef.current?.setAttribute('rx', (8 * st.width).toFixed(1))
+          insideRef.current?.setAttribute('opacity', '0')
+          tongueRef.current?.setAttribute('cy', (MOUTH.y + 4 + st.open * 11).toFixed(1))
+          tongueRef.current?.setAttribute('rx', (7 * st.width).toFixed(1))
         } else {
-          const rest = restMouth(look.mouth)
+          const rest = talking ? restMouth('flat') : restMouth(look.mouth)
           mouth.setAttribute('d', rest.d)
-          mouth.setAttribute('fill', rest.filled ? '#06223A' : 'none')
+          mouth.setAttribute('fill', rest.filled ? INK : 'none')
           mouthClipRef.current?.setAttribute('d', rest.filled ? rest.d : 'M0 0Z')
-          insideRef.current?.setAttribute('opacity', look.mouth === 'grin' ? '1' : '0')
-          tongueRef.current?.setAttribute('cy', String(MOUTH.y + 13))
-          tongueRef.current?.setAttribute('rx', '8')
+          insideRef.current?.setAttribute('opacity', '0')
+          tongueRef.current?.setAttribute('cy', String(MOUTH.y + 11))
+          tongueRef.current?.setAttribute('rx', '7')
         }
       }
 
@@ -389,8 +527,8 @@ export default function LightningFigure({
       let ly = m === 'curious' ? -3 : 0
       if (pointer.x >= 0 && wrap && !d.pointing) {
         const rect = wrap.getBoundingClientRect()
-        const dx = pointer.x - (rect.left + rect.width / 2)
-        const dy = pointer.y - (rect.top + rect.height * 0.36)
+        const dx = pointer.x - (rect.left + rect.width * 0.67)
+        const dy = pointer.y - (rect.top + rect.height * 0.48)
         const len = Math.hypot(dx, dy) || 1
         const reach = Math.min(1, len / 220)
         lx = (dx / len) * 3.4 * reach
@@ -410,23 +548,21 @@ export default function LightningFigure({
       eyeL.current?.setAttribute('transform', `translate(${EYE_L.x} ${EYE_L.y}) scale(1 ${lid}) translate(${-EYE_L.x} ${-EYE_L.y})`)
       eyeR.current?.setAttribute('transform', `translate(${EYE_R.x} ${EYE_R.y}) scale(1 ${lid}) translate(${-EYE_R.x} ${-EYE_R.y})`)
 
-      /* --- brows and blush --- */
       for (let i = 0; i < 4; i += 1) {
-        const extra = i < 2 && talking ? Math.abs(Math.sin(t * 3 + i)) * 2.5 : 0
+        const extra = i < 2 && talking ? st.open * 3 : 0
         st.brow[i] += (look.brow[i] + extra - st.brow[i]) * 0.18
       }
-      browL.current?.setAttribute('transform', `translate(0 ${(-st.brow[0]).toFixed(2)}) rotate(${st.brow[2].toFixed(2)} ${EYE_L.x} 62)`)
-      browR.current?.setAttribute('transform', `translate(0 ${(-st.brow[1]).toFixed(2)}) rotate(${st.brow[3].toFixed(2)} ${EYE_R.x} 62)`)
-      st.blush += (look.blush + e * 0.2 - st.blush) * 0.1
-      cheeks.current?.setAttribute('opacity', st.blush.toFixed(2))
+      browL.current?.setAttribute('transform', `translate(0 ${(-st.brow[0]).toFixed(2)}) rotate(${st.brow[2].toFixed(2)} ${EYE_L.x} ${BROW_L_Y})`)
+      browR.current?.setAttribute('transform', `translate(0 ${(-st.brow[1]).toFixed(2)}) rotate(${st.brow[3].toFixed(2)} ${EYE_R.x} ${BROW_R_Y})`)
 
-      /* --- sparks orbiting the bolt --- */
-      sparks.current.forEach((el, i) => {
+      /* --- little sparks orbiting --- */
+      orbit.current.forEach((el, i) => {
         if (!el) return
-        const a = t * (1.2 + i * 0.35) * (i % 2 ? -1 : 1) + i * 2.1
-        el.setAttribute('cx', (80 + Math.cos(a) * (74 + i * 6)).toFixed(1))
-        el.setAttribute('cy', (110 + Math.sin(a) * (92 - i * 8) * 0.55).toFixed(1))
-        el.setAttribute('opacity', reduced ? '0' : (0.35 + 0.65 * Math.abs(Math.sin(t * 6 + i)) * (0.5 + e)).toFixed(2))
+        const a = t * (1.1 + i * 0.3) * (i % 2 ? -1 : 1) + i * 2.1
+        const x = 108 + Math.cos(a) * (104 + i * 4)
+        const y = 112 + Math.sin(a) * (84 - i * 6)
+        el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((t * 90 + i * 40) % 360).toFixed(0)})`)
+        el.setAttribute('opacity', reduced ? '0' : (0.3 + 0.7 * Math.abs(Math.sin(t * 5 + i)) * (0.5 + e)).toFixed(2))
       })
 
       energy.current *= 0.9
@@ -447,7 +583,9 @@ export default function LightningFigure({
   }, [drive])
 
   const look = LOOKS[mood]
-  const initial = rounded(BOLT, 9)
+  const zero = Array.from({ length: 9 }, () => 0)
+  const initialGlyph = glyphPath(zero, 0)
+  const initialCounter = counterPath(zero, 0)
   const id = (name: string) => `${name}-${uid}`
 
   return (
@@ -457,7 +595,7 @@ export default function LightningFigure({
           <span
             key={item.id}
             className="buddy-emote"
-            style={{ left: `${item.x}%`, color: item.char === '♥' ? '#FF4F93' : item.char === 'z' ? '#B8F3FF' : '#FFE66B' }}
+            style={{ left: `${item.x}%`, color: item.char === '♥' ? '#FF4F93' : item.char === 'z' ? '#B8F3FF' : SPARK }}
           >
             {item.char}
           </span>
@@ -466,80 +604,111 @@ export default function LightningFigure({
 
       <svg width={VIEW_W * scale} height={VIEW_H * scale} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} aria-hidden overflow="visible">
         <defs>
-          <linearGradient id={id('body')} x1="0.25" y1="0" x2="0.55" y2="1">
-            <stop offset="0%" stopColor="#F4FDFF" />
-            <stop offset="35%" stopColor="#9FE6FF" />
-            <stop offset="70%" stopColor="#3BC9FF" />
-            <stop offset="100%" stopColor="#7C5CFF" />
-          </linearGradient>
-          <radialGradient id={id('shine')} cx="0.38" cy="0.18" r="0.55">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </radialGradient>
           <clipPath id={id('mouth')}>
             <path ref={mouthClipRef} d="M0 0Z" />
           </clipPath>
+          <radialGradient id={id('face')} cx="0.62" cy="0.45" r="0.7">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor={FACE} />
+          </radialGradient>
         </defs>
 
-        {/* Orbiting sparks */}
+        {/* Little four-point sparks orbiting */}
         {[0, 1, 2].map((i) => (
-          <circle
+          <path
             key={i}
             ref={(el) => {
-              sparks.current[i] = el
+              orbit.current[i] = el
             }}
-            r={i === 1 ? 2.6 : 2}
-            fill="#EAFBFF"
-            cx="80"
-            cy="110"
+            d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z"
+            fill="#FFF6B0"
+            stroke={INK}
+            strokeWidth="1"
             opacity="0"
           />
         ))}
 
         <g ref={bodyRef}>
-          {/* The bolt */}
-          <path ref={boltRef} d={initial} fill={`url(#${id('body')})`} stroke="#CFF6FF" strokeWidth="5" strokeLinejoin="round" />
-          <path d={initial} fill={`url(#${id('shine')})`} opacity="0.7" style={{ pointerEvents: 'none' }} />
-          {/* Current flowing around the edge */}
+          {/* Sparks flying off the Z's free end */}
+          {[0, 1, 2].map((i) => (
+            <path
+              key={i}
+              ref={(el) => {
+                sparkRefs.current[i] = el
+              }}
+              d="M0 0"
+              fill="none"
+              stroke="#FFF6B0"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0"
+              style={{ filter: 'drop-shadow(0 0 3px #FFE14D)' }}
+            />
+          ))}
+
+          {/* Bolt rising from the top of the 0 side */}
+          <g ref={boltRef}>
+            <path d={TOP_BOLT} fill={SPARK} stroke={INK} strokeWidth="3.2" strokeLinejoin="round" />
+          </g>
+
+          {/* The space inside, where the face lives */}
+          <path ref={counterRef} d={initialCounter} fill={`url(#${id('face')})`} />
+
+          {/* The glyph: half Z, half 0, drawn as one thick inked stroke */}
+          <path ref={inkRef} d={initialGlyph} fill="none" stroke={INK} strokeWidth={STROKE + 8} strokeLinecap="round" strokeLinejoin="round" />
+          <path ref={fillRef} d={initialGlyph} fill="none" stroke={FILL} strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
           <path
-            ref={edgeRef}
-            d={initial}
+            ref={glossRef}
+            d={initialGlyph}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.35"
+            transform="translate(-2 -3)"
+          />
+          {/* Current flowing along the strokes */}
+          <path
+            ref={currentRef}
+            d={initialGlyph}
             fill="none"
             stroke="#FFFFFF"
             strokeWidth="2.4"
             strokeLinecap="round"
             pathLength={600}
-            strokeDasharray="34 120 12 90"
+            strokeDasharray="28 140 10 100"
             className="bolt-current"
           />
 
-          {/* Face */}
-          <g ref={faceRef}>
-            <g ref={cheeks} opacity="0.35">
-              <ellipse cx="45" cy="100" rx="7.5" ry="4.5" fill="#FF7AB6" />
-              <ellipse cx="114" cy="100" rx="7.5" ry="4.5" fill="#FF7AB6" />
-            </g>
+          {/* Lightning in the middle, where the Z meets the 0 */}
+          <g ref={midBoltRef} style={{ transformOrigin: '78px 108px' }}>
+            <path ref={midGlowRef} d={MID_BOLT} fill="#FFE14D" opacity="0.5" style={{ filter: 'blur(5px)' }} />
+            <path d={MID_BOLT} fill={SPARK} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
+          </g>
 
-            <path ref={browL} d={`M${EYE_L.x - 9} 63 Q${EYE_L.x} 57 ${EYE_L.x + 9} 63`} stroke="#06223A" strokeWidth="3.4" strokeLinecap="round" fill="none" />
-            <path ref={browR} d={`M${EYE_R.x - 9} 63 Q${EYE_R.x} 57 ${EYE_R.x + 9} 63`} stroke="#06223A" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+          {/* Face inside the 0 */}
+          <path ref={browL} d={`M${EYE_L.x - 9} ${BROW_L_Y + 2} Q${EYE_L.x} ${BROW_L_Y - 4} ${EYE_L.x + 9} ${BROW_L_Y + 2}`} stroke={INK} strokeWidth="3.6" strokeLinecap="round" fill="none" />
+          <path ref={browR} d={`M${EYE_R.x - 9} ${BROW_R_Y + 2} Q${EYE_R.x} ${BROW_R_Y - 4} ${EYE_R.x + 9} ${BROW_R_Y + 2}`} stroke={INK} strokeWidth="3.6" strokeLinecap="round" fill="none" />
 
-            <Eye kind={look.eyes[0]} cx={EYE_L.x} cy={EYE_L.y} eyeRef={eyeL} pupilRef={pupilL} />
-            <Eye kind={look.eyes[1]} cx={EYE_R.x} cy={EYE_R.y} eyeRef={eyeR} pupilRef={pupilR} />
+          <Eye kind={look.eyes[0]} cx={EYE_L.x} cy={EYE_L.y} eyeRef={eyeL} pupilRef={pupilL} />
+          <Eye kind={look.eyes[1]} cx={EYE_R.x} cy={EYE_R.y} eyeRef={eyeR} pupilRef={pupilR} />
 
-            <path
-              ref={mouthRef}
-              d={restMouth('smile').d}
-              fill="none"
-              stroke="#06223A"
-              strokeWidth="3.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {/* Teeth and tongue, visible inside an open mouth */}
-            <g ref={insideRef} clipPath={`url(#${id('mouth')})`} opacity="0">
-              <rect x={MOUTH.x - 20} y={MOUTH.y - 6} width="40" height="8.5" rx="2" fill="#FFFFFF" />
-              <ellipse ref={tongueRef} cx={MOUTH.x} cy={MOUTH.y + 13} rx="8" ry="6" fill="#FF6FA5" />
-            </g>
+
+          {/* The mouth: a Z that stretches as Zer0 talks */}
+          <path
+            ref={mouthRef}
+            d={restMouth('smile').d}
+            fill="none"
+            stroke={INK}
+            strokeWidth="4.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <g ref={insideRef} clipPath={`url(#${id('mouth')})`} opacity="0">
+            <rect x={MOUTH.x - 18} y={MOUTH.y - 6} width="36" height="7" rx="2" fill="#FFFFFF" />
+            <ellipse ref={tongueRef} cx={MOUTH.x} cy={MOUTH.y + 11} rx="7" ry="5" fill="#FF6FA5" />
           </g>
         </g>
       </svg>

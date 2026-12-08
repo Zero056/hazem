@@ -6,6 +6,7 @@ import { ensureSound, thunder, whoosh, zap } from '../../lib/electricSound'
 import { cancelSpeech, initVoices, speakChunk, unlockSpeech } from '../../lib/voice'
 import { emitPulse, setTalking, startTour, type Mood } from '../../lib/narration'
 import NoVoiceHint from '../Voice/NoVoiceHint'
+import ZeroMark from '../Voice/ZeroMark'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
 import { useLang } from '../../i18n'
 import LightningFigure, { newDrive } from '../Voice/LightningFigure'
@@ -52,7 +53,7 @@ function Typed({ text, delay = 0, className = '' }: { text: string; delay?: numb
 }
 
 /**
- * The welcome gate, hosted by Hazem's lightning self:
+ * The welcome gate, hosted by Zer0, Hazem's electric side:
  *  1. it waves and says hi, with a Start button;
  *  2. the visitor picks English or العربية;
  *  3. they choose the narrated intro or exploring on their own.
@@ -152,7 +153,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
     boom(event, true)
     feel('excited', 1500, 'curious')
     setStep('lang')
-    window.setTimeout(() => say('Hi! I am Hazem. Choose your language.'), 350)
+    window.setTimeout(() => say("Hi! I'm Zer0. Pick a language."), 350)
   }
 
   const chooseLang = (next: Lang, event: React.MouseEvent) => {
@@ -202,9 +203,9 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   const bubble =
     step === 'hello' ? (
       <>
-        <Typed text="Hi there! I'm Hazem. Well, the electric version of me." delay={700} className="block text-[15px] text-paper sm:text-base" />
+        <Typed text="Hi! I'm Zer0, Hazem's electric side." delay={700} className="block text-[15px] text-paper sm:text-base" />
         <Typed
-          text="أهلًا بك! أنا حازم، بس النسخة الكهربائية."
+          text="أهلًا! أنا زيرو، الجانب الكهربائي من حازم."
           delay={1900}
           className="mt-1.5 block font-['Cairo',sans-serif] text-[15px] text-paper/80 sm:text-base"
         />
@@ -263,10 +264,15 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
           <span className="font-['Cairo',sans-serif]">حازم شرف</span>
         </p>
 
-        {/* The host: Hazem's lightning self, with a speech bubble */}
+        {/* The host: Zer0, Hazem's electric side, with a speech bubble */}
         <div className="mt-6 flex w-full flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-6">
-          <div className="gate-in-drop">
+          <div className="gate-in-drop flex flex-col items-center">
             <LightningFigure drive={drive} scale={0.9} />
+            <ZeroMark className="mt-4 text-2xl" withArabic />
+            <p className="mt-2 max-w-[260px] text-center text-[12px] leading-snug text-muted">
+              A Z and a 0 in one stroke of lightning
+              <span className="mt-0.5 block font-['Cairo',sans-serif]" dir="rtl">حرف Z ورقم 0 بخط برق واحد</span>
+            </p>
           </div>
 
           <motion.div

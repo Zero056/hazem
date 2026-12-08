@@ -15,6 +15,7 @@
  */
 
 import { lineKey, normalizeLine } from './voiceKey'
+import { getAudioContext } from './electricSound'
 
 export const ttsSupported =
   typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
@@ -62,6 +63,69 @@ function getPlayer() {
     player.preload = 'auto'
   }
   return player
+}
+
+/* ---- live voice level, so the mouth can follow the real sound ---- */
+
+let analyser: AnalyserNode | null = null
+let analyserWired = false
+const timeData = new Uint8Array(512)
+const freqData = new Uint8Array(256)
+
+function wireAnalyser() {
+  if (analyserWired) return
+  const ctx = getAudioContext()
+  // Only route the voice through Web Audio once the context is running,
+  // otherwise the recording would play silently.
+  if (!ctx || ctx.state !== 'running') return
+  try {
+    const source = ctx.createMediaElementSource(getPlayer())
+    analyser = ctx.createAnalyser()
+    analyser.fftSize = 512
+    analyser.smoothingTimeConstant = 0.45
+    source.connect(analyser)
+    analyser.connect(ctx.destination)
+    analyserWired = true
+  } catch {
+    /* lip-sync falls back to word timing */
+  }
+}
+
+/**
+ * Loudness (0–1) and brightness (0–1, share of high frequencies) of the
+ * recording playing right now; null when no recording is playing.
+ * Loud → mouth open. Bright (s, e, i) → wide mouth. Dark (o, u) → round.
+ */
+export function getVoiceLevel(): { level: number; bright: number } | null {
+  if (!analyser || !player || player.paused || player.ended) return null
+  analyser.getByteTimeDomainData(timeData)
+  let sum = 0
+  for (let i = 0; i < timeData.length; i += 1) {
+    const v = (timeData[i] - 128) / 128
+    sum += v * v
+  }
+  analyser.getByteFrequencyData(freqData)
+  let low = 0
+  let high = 0
+  for (let i = 2; i < 11; i += 1) low += freqData[i]
+  for (let i = 22; i < 60; i += 1) high += freqData[i]
+  return { level: Math.sqrt(sum / timeData.length), bright: high / (low * 2.5 + high + 1) }
+}
+
+/* ---- spoken words, so the mouth can shape each one ---- */
+
+export type SpokenWord = { word: string; ms: number }
+const wordListeners = new Set<(word: SpokenWord) => void>()
+
+export function onSpokenWord(fn: (word: SpokenWord) => void) {
+  wordListeners.add(fn)
+  return () => {
+    wordListeners.delete(fn)
+  }
+}
+
+function emitWord(word: string, ms: number) {
+  wordListeners.forEach((fn) => fn({ word, ms }))
 }
 
 /** A 50 ms silent WAV, played inside the first click so later audio may autoplay. */
@@ -206,8 +270,9 @@ async function simulateChunk(text: string, opts: SpeakOptions) {
     for (const match of words) {
       if (token !== simulationToken || (opts.isAlive && !opts.isAlive())) return
       const start = match.index ?? 0
-      opts.onWord?.(start, start + match[0].length)
       const ms = (170 + match[0].length * 42) / rate
+      emitWord(match[0], ms)
+      opts.onWord?.(start, start + match[0].length)
       await new Promise((r) => window.setTimeout(r, ms))
     }
   } finally {
@@ -247,6 +312,7 @@ async function playRecorded(text: string, key: string, opts: SpeakOptions) {
         if (!duration || !Number.isFinite(duration)) return
         const progress = p.currentTime / duration
         while (next < words.length && words[next].start / text.length <= progress + 0.02) {
+          emitWord(text.slice(words[next].start, words[next].end), 300)
           opts.onWord?.(words[next].start, words[next].end)
           next += 1
         }
@@ -272,6 +338,10 @@ async function playRecorded(text: string, key: string, opts: SpeakOptions) {
         played = false
         finish()
       }
+      // Route through an analyser so the mouth follows the real sound.
+      const ctx = getAudioContext()
+      if (ctx?.state === 'suspended') void ctx.resume()
+      wireAnalyser()
       p.src = `${import.meta.env.BASE_URL}voice/${baseLang()}/${key}.mp3`
       p.play().catch(() => {
         played = false
@@ -305,7 +375,8 @@ export async function speakChunk(text: string, opts: SpeakOptions = {}) {
   if (synth.paused) synth.resume()
 
   await new Promise<void>((resolve) => {
-    const u = new SpeechSynthesisUtterance(text)
+    // Said "Zero", written "Zer0" (same length, so word positions still line up).
+    const u = new SpeechSynthesisUtterance(text.replace(/Zer0/g, 'Zero'))
     if (chosen) u.voice = chosen
     u.lang = chosen?.lang ?? wantedLang
     u.rate = opts.rate ?? 1
@@ -327,6 +398,7 @@ export async function speakChunk(text: string, opts: SpeakOptions = {}) {
     u.onboundary = (event) => {
       if (event.name && event.name !== 'word') return
       const length = event.charLength || (text.slice(event.charIndex).match(/^\S+/)?.[0].length ?? 0)
+      emitWord(text.slice(event.charIndex, event.charIndex + length), (90 + length * 58) / (opts.rate ?? 1))
       opts.onWord?.(event.charIndex, event.charIndex + length)
     }
     u.onend = finish

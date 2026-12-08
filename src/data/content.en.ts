@@ -11,7 +11,7 @@ export const site = {
   title: 'Frappe & ERPNext Developer',
   secondaryTitle: 'Python Backend Engineer · Enterprise Application Developer',
   brandStatement:
-    "I build ERPNext systems for companies that are tired of spreadsheets and copy-paste. Click any sentence on this page and my lightning self will read it to you.",
+    "I build ERPNext systems for companies that are tired of spreadsheets and copy-paste. Click any sentence on this page and Zer0 will read it to you.",
   positioning:
     "I work with ERPNext and Frappe every day. Most of what I build is real company work: invoicing, payments, sales commissions, reports, and the custom pieces a business needs when the standard setup doesn't fit.",
   heroHeadline: ["I build", "ERP systems", "that work."],
@@ -1002,22 +1002,34 @@ export const ui = {
     chapterAria: 'Go to chapter',
   },
   buddy: {
-    hi: 'Hi there!',
-    invite: "I'm Hazem, or at least the electric version of me. Click me and I'll show you around.",
-    invite2: "Or click any text, and I'll read it to you.",
-    pauseAria: 'Pause the lightning guide',
-    playAria: 'Let the lightning guide introduce Hazem',
+    hi: "Hi, I'm Zer0!",
+    invite: "Hazem's electric side: a Z and a 0 in one stroke of lightning. Click me and I'll show you around his work.",
+    invite2: "Or click any text and I'll read it out loud.",
+    pauseAria: "Pause Zer0",
+    playAria: "Let Zer0 introduce Hazem",
     noVoice: "Your browser has no English voice installed, so I'll talk in captions. Try Microsoft Edge or Chrome to hear me.",
+  },
+  zer0: {
+    label: 'Meet Zer0',
+    title: ['This is', 'Zer0.'],
+    body: [
+      "Zer0 is Hazem's electric side, named after his nickname, Zero.",
+      'It is a Z and a 0 drawn in one stroke of lightning: the Z runs straight into the 0, and the 0 holds its face.',
+      'Its eyes are two zeros and its mouth is a Z. When it talks, the Z stretches with every word.',
+      'It reads the site out loud, shows how it feels, and follows you around. Click it any time.',
+    ],
+    traits: ['Z + 0 in one stroke', 'Eyes: two zeros', 'Mouth: a Z', 'Speaks English and Arabic'],
+    cta: 'Let Zer0 show you around',
   },
   gate: {
     question: 'How would you like to meet me?',
     intro: 'Start the intro',
-    introSub: "The electric me tells you my story, with voice and sound.",
+    introSub: "Zer0, my electric side, tells you my story with voice and sound.",
     explore: 'Explore on my own',
-    exploreSub: "Scroll around. Click any text and I'll read it to you.",
+    exploreSub: "Scroll around. Click any text and Zer0 will read it to you.",
     back: 'Change language',
     great: 'Great choice!',
-    enjoy: "Have fun. Click me whenever you want to hear more.",
+    enjoy: "Have fun. I'm Zer0, click me whenever you want to hear more.",
   },
 }
 

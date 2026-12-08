@@ -23,7 +23,7 @@ type Props = {
 }
 
 /**
- * Moves Hazem's lightning self around the site: it flies beside whatever is
+ * Moves Zero, Hazem's electric side around the site: it flies beside whatever is
  * being presented, keeps the visitor company near their cursor, reacts with
  * emotions (happy on hover, surprised by strikes, sleepy when left alone,
  * proud of the work…), and leaves an electric trail as it flies.

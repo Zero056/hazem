@@ -30,6 +30,7 @@ import {
 import { strike, type SpeakRequest } from '../Electric/ElectricLayer'
 import LightningBuddy from './LightningBuddy'
 import NoVoiceHint from './NoVoiceHint'
+import ZeroMark from './ZeroMark'
 
 type Status = 'idle' | 'playing' | 'paused'
 type Mode = 'tour' | 'snippet'
@@ -419,7 +420,10 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
   const invite = (
     <button type="button" onClick={toggle} className="block text-start" dir={ui.dir}>
       <span className="mono flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-gold">
-        <Zap size={11} className="fill-accent/50 text-accent" /> {ui.buddy.hi}
+        <Zap size={11} className="fill-accent/50 text-accent" />{" "}
+        {ui.buddy.hi.split('Zer0').flatMap((part, i, all) =>
+          i < all.length - 1 ? [part, <ZeroMark key={i} className="ms-1 text-[12px]" />] : [part],
+        )}
       </span>
       <span className="mt-1.5 block text-[14px] leading-snug text-paper">
         {ui.buddy.invite}

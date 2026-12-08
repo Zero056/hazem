@@ -2,11 +2,11 @@
 
 **Live site:** https://zero056.github.io/hazem/ · **Arabic version:** https://zero056.github.io/hazem/?lang=ar
 
-This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer and Python backend engineer. Instead of a page you only read, it is a site that **introduces Hazem to you**, in English or Arabic, through a small character made of lightning that talks, reacts and guides you around.
+This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer and Python backend engineer. Instead of a page you only read, it is a site that **introduces Hazem to you**, in English or Arabic, through **Zer0**, his electric side: a big "0" made of electricity with a lightning "Z" inside it and a bolt on top, that talks, reacts and shows you around.
 
 ## What happens when you visit
 
-1. **A lightning character says hi.** Hazem's "electric self" (a little person made of electricity, with crackling hair, a face and a lightning bolt on its chest) waves at you and invites you to press **Start**.
+1. **Zer0 says hi.** Zer0 waves at you and invites you to press **Start**.
 2. **You choose your language:** English or العربية. The whole site switches, including the layout direction and the voice.
 3. **You choose how to meet him:**
    - **Start the intro:** the character tells Hazem's story out loud while the page scrolls itself through five short chapters (*Hello → What I do → How I think → My work → Let's build*), then continues through his projects and systems.
@@ -14,7 +14,7 @@ This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer
 
 ## What the site does
 
-- **Talks to you.** The character speaks every section using your browser's voice, with live captions and the spoken word highlighted. Its mouth moves as it talks.
+- **Talks to you.** Zer0 speaks every section using your browser's voice, with live captions and the spoken word highlighted. Its mouth follows the actual voice: it opens on loud sounds, widens on "ee" sounds, rounds on "oo" sounds, and closes between words.
 - **Shows emotion.** It waves when you arrive, looks curious when you choose a language, is proud of the work, gets excited about projects, shows heart eyes at the end, jumps when lightning strikes, and falls asleep (zzz) if you leave it alone.
 - **Moves with you.** It follows your cursor and flies over to whatever it is presenting, leaving an electric trail. Its eyes follow your mouse.
 - **Reads anything you click.** Click any paragraph, heading or project card: lightning strikes the spot and the character reads that text aloud.
@@ -36,9 +36,9 @@ No customer names, company names, user counts or financial results are claimed, 
 
 ## بالعربية — ماذا يفعل هذا الموقع؟
 
-هذا هو الموقع الشخصي لـ **حازم شرف**، مطوّر Frappe و ERPNext ومهندس Python للأنظمة الخلفية. الموقع لا يكتفي بعرض المعلومات، بل **يعرّفك على حازم بنفسه** من خلال شخصية صغيرة مصنوعة من البرق تتكلّم وتتفاعل معك.
+هذا هو الموقع الشخصي لـ **حازم شرف**، مطوّر Frappe و ERPNext ومهندس Python للأنظمة الخلفية. الموقع لا يكتفي بعرض المعلومات، بل **يعرّفك على حازم بنفسه** من خلال **زيرو**، جانبه الكهربائي: صفر «0» كبير من الكهرباء بداخله حرف Z من البرق وفوقه صاعقة، يتكلّم ويتفاعل معك.
 
-- **شخصية البرق ترحّب بك** وتطلب منك الضغط على «ابدأ».
+- **زيرو يرحّب بك** وتطلب منك الضغط على «ابدأ».
 - **تختار اللغة:** العربية أو الإنجليزية، فيتحوّل الموقع بالكامل بما فيه اتجاه الصفحة والصوت.
 - **تختار طريقة التعرّف:** «ابدأ التعريف» لتحكي لك الشخصية القصة بالصوت مع تمرير تلقائي، أو «تصفّح بنفسك» لتتنقّل بحرية.
 - **اضغط على أي نص** وسيضرب البرق مكانه وتقرؤه لك الشخصية بصوت مسموع.

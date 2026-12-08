@@ -13,6 +13,7 @@ import FrappeStack from './components/Frappe/FrappeStack'
 import Projects from './components/Projects/Projects'
 import Process from './components/Process/Process'
 import Contact from './components/Contact/Contact'
+import MeetZero from './components/Zer0/MeetZero'
 import Footer from './components/Footer/Footer'
 import ElectricLayer from './components/Electric/ElectricLayer'
 import LightningNarrator from './components/Voice/LightningNarrator'
@@ -82,6 +83,7 @@ export default function App() {
         <FrappeStack />
         <Projects />
         <Process />
+        <MeetZero />
         <Contact />
       </main>
 
