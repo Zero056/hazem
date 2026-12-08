@@ -1014,7 +1014,7 @@ export const ui = {
     title: ['This is', 'Zer0.'],
     body: [
       "Zer0 is Hazem's electric side, named after his nickname, Zero.",
-      'It is a blue Z and an orange 0 locked together: the Z cuts through the 0, and the top of the 0 is its head.',
+      'It is a lightning-yellow Z and a golden 0 locked together: the Z cuts through the 0, and the top of the 0 is its head.',
       'Its hair is lightning, it wears white gloves and sneakers, and electricity crackles around it all the time. Its mouth moves with every word it says.',
       'It reads the site out loud, shows how it feels, and follows you around. Click it any time.',
     ],

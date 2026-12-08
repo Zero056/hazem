@@ -26,14 +26,14 @@ export const VIEW_W = 240
 export const VIEW_H = 300
 
 const INK = '#0B1E3A'
-const Z_BLUE = '#3AA0EE'
-const Z_LIGHT = '#7CCBFF'
-const Z_DEEP = '#1A5FA8'
-const O_ORANGE = '#F7931E'
-const O_LIGHT = '#FFC15E'
-const O_DEEP = '#C96A12'
-const LIMB = '#2E86DE'
-const SPARK = '#FFE14D'
+const Z_BLUE = '#FFD93B'
+const Z_LIGHT = '#FFF3A6'
+const Z_DEEP = '#C98F00'
+const O_ORANGE = '#FFB21F'
+const O_LIGHT = '#FFD77A'
+const O_DEEP = '#D98200'
+const LIMB = '#FFC82E'
+const SPARK = '#C9F6FF'
 
 /* ---- the Z (a chunky letter) ---- */
 const Z_POINTS: [number, number][] = [
@@ -286,7 +286,7 @@ function Eye({
     <g ref={eyeRef}>
       <ellipse cx={cx} cy={cy} rx={wide ? 17 : 15} ry={wide ? 21 : 19} fill="#FFFFFF" stroke={INK} strokeWidth="3.6" />
       <g ref={pupilRef}>
-        <circle cx={cx} cy={cy + 2} r={wide ? 7.5 : 9} fill="#2E86DE" stroke={INK} strokeWidth="1.5" />
+        <circle cx={cx} cy={cy + 2} r={wide ? 7.5 : 9} fill="#1E9BE0" stroke={INK} strokeWidth="1.5" />
         <circle cx={cx} cy={cy + 2} r={wide ? 4 : 5} fill={INK} />
         <circle cx={cx + 3} cy={cy - 2} r="2.6" fill="#FFFFFF" />
         <circle cx={cx - 2.5} cy={cy + 5} r="1.2" fill="#FFFFFF" />
@@ -325,7 +325,7 @@ function Sneaker({ sRef, flip }: { sRef: React.Ref<SVGGElement>; flip?: boolean 
   return (
     <g ref={sRef}>
       <g transform={flip ? 'scale(-1 1)' : undefined}>
-        <path d="M-10 -8 Q-8 -14 0 -13 L6 -12 Q18 -8 20 0 L20 3 L-12 3 Q-14 -2 -10 -8 Z" fill="#3AA0EE" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M-10 -8 Q-8 -14 0 -13 L6 -12 Q18 -8 20 0 L20 3 L-12 3 Q-14 -2 -10 -8 Z" fill="#3BC9FF" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
         <path d="M-6 -12 L4 -12 L2 -6 L-6 -6 Z" fill={O_ORANGE} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
         <path d="M-13 3 L21 3 Q22 8 16 8 L-10 8 Q-15 8 -13 3 Z" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
         <path d="M2 -9 L10 -5 M4 -12 L12 -8" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
@@ -584,7 +584,7 @@ export default function LightningFigure({
       })
 
       const wrap = wrapRef.current
-      if (wrap) wrap.style.filter = `drop-shadow(0 0 ${8 + e * 14}px rgba(255,225,77,${0.25 + e * 0.35}))`
+      if (wrap) wrap.style.filter = `drop-shadow(0 0 ${8 + e * 16}px rgba(255,214,59,${0.35 + e * 0.4}))`
 
       /* --- lip-sync --- */
       let openTo = 0
@@ -712,7 +712,7 @@ export default function LightningFigure({
           <linearGradient id={id('z')} x1="0" y1="0" x2="0.4" y2="1">
             <stop offset="0%" stopColor={Z_LIGHT} />
             <stop offset="55%" stopColor={Z_BLUE} />
-            <stop offset="100%" stopColor="#2A86D6" />
+            <stop offset="100%" stopColor="#F2B705" />
           </linearGradient>
           <linearGradient id={id('o')} x1="0.2" y1="0" x2="0.6" y2="1">
             <stop offset="0%" stopColor={O_LIGHT} />
@@ -759,7 +759,7 @@ export default function LightningFigure({
 
           {/* The 0, interlocked: behind the Z's diagonal... */}
           <path d={RING} fill={`url(#${id('o')})`} fillRule="evenodd" stroke={INK} strokeWidth="4" />
-          <path d="M70 170 Q66 120 92 82" stroke="#FFE3B0" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
+          <path d="M70 170 Q66 120 92 82" stroke="#FFF1C9" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
 
           {/* ...the Z's diagonal in front of the 0... */}
           <path d={poly(Z_DIAGONAL)} fill={`url(#${id('z')})`} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
@@ -768,7 +768,7 @@ export default function LightningFigure({
           <g ref={headRef}>
             <g clipPath={`url(#${id('head')})`}>
               <path d={RING} fill={`url(#${id('o')})`} fillRule="evenodd" stroke={INK} strokeWidth="4" />
-              <path d="M84 96 Q90 72 112 62" stroke="#FFE3B0" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.85" />
+              <path d="M84 96 Q90 72 112 62" stroke="#FFF1C9" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.85" />
             </g>
 
             {/* Hair made of lightning: three bolts sticking up */}
@@ -833,12 +833,12 @@ export default function LightningFigure({
               }}
               d="M0 0"
               fill="none"
-              stroke="#FFF3A0"
+              stroke="#EAFBFF"
               strokeWidth="2.6"
               strokeLinecap="round"
               strokeLinejoin="round"
               opacity="0"
-              style={{ filter: 'drop-shadow(0 0 3px #FFE14D) drop-shadow(0 0 6px #FFB800)' }}
+              style={{ filter: 'drop-shadow(0 0 3px #3BC9FF) drop-shadow(0 0 7px #3BC9FF)' }}
             />
           ))}
         </g>
