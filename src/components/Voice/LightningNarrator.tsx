@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, SkipForward, Square, Volume2, VolumeX, Zap } from 'lucide-react'
-import { voiceTour } from '../../data/portfolio'
+import { ui, voiceTour } from '../../data/portfolio'
 import { scrollToSection } from '../../hooks/useLenis'
 import {
   crackle,
@@ -17,6 +17,9 @@ import { cancelSpeech, chunkText, initVoices, isSpeaking, speakChunk, ttsSupport
 import {
   claim,
   emitPulse,
+  flashMood,
+  setContextMood,
+  type Mood,
   onStoryPlaying,
   registerStopper,
   release,
@@ -32,6 +35,16 @@ type Mode = 'tour' | 'snippet'
 type Caption = { label: string; sentences: string[] }
 
 const segments = voiceTour.segments
+
+/** How the character feels while presenting each section. */
+const SECTION_MOOD: Record<string, Mood> = {
+  projects: 'excited',
+  systems: 'proud',
+  about: 'happy',
+  skills: 'proud',
+  approach: 'curious',
+  contact: 'love',
+}
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 
 /**
@@ -59,7 +72,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
 
   const supported = ttsSupported || segments.every((s) => s.audio)
 
-  useEffect(() => initVoices(voiceTour.preferredVoices), [])
+  useEffect(() => initVoices(voiceTour.preferredVoices, voiceTour.lang), [])
   useEffect(() => onSoundChange(setSound), [])
   useEffect(() => onStoryPlaying(setStoryPlaying), [])
 
@@ -169,6 +182,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
     emitPulse(1)
     const heading = document.getElementById(`${section}-title`) ?? document.getElementById(section)
     setAnchor('narrator', heading)
+    setContextMood('narrator', SECTION_MOOD[section] ?? 'happy')
     window.setTimeout(() => {
       const rect = heading?.getBoundingClientRect()
       if (rect && rect.bottom > 0 && rect.top < window.innerHeight) {
@@ -181,6 +195,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
     stopHum()
     release('narrator')
     setAnchor('narrator', null)
+    setContextMood('narrator', null)
     tourActiveRef.current = false
     tourPosRef.current = { seg: 0, sent: 0 }
     setStatus('idle')
@@ -228,6 +243,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
       if (!alive()) return
       thunder(0.3)
       finishTour()
+      flashMood('love', 3000)
     },
     [announce, begin, finishTour, playRecording, readLines],
   )
@@ -249,6 +265,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
       const alive = begin()
       const sentences = chunkText(text)
       setAnchor('narrator', el ?? null)
+      setContextMood('narrator', 'curious')
       setMode('snippet')
       setStatus('playing')
       setCaption({ label, sentences })
@@ -270,6 +287,8 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
         await wait(1400)
         if (!alive()) return
         setAnchor('narrator', null)
+        setContextMood('narrator', null)
+        flashMood('happy', 1600)
         setStatus('idle')
       }
     },
@@ -299,6 +318,7 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
       setStatus('paused')
     } else {
       setAnchor('narrator', null)
+      setContextMood('narrator', null)
       setStatus('idle')
     }
   }
@@ -395,14 +415,14 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
     )
 
   const invite = (
-    <button type="button" onClick={toggle} className="block text-left">
+    <button type="button" onClick={toggle} className="block text-start" dir={ui.dir}>
       <span className="mono flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-gold">
-        <Zap size={11} className="fill-accent/50 text-accent" /> Hi there!
+        <Zap size={11} className="fill-accent/50 text-accent" /> {ui.buddy.hi}
       </span>
       <span className="mt-1.5 block text-[14px] leading-snug text-paper">
-        I&apos;m Hazem&apos;s spark. Click me and I&apos;ll introduce him and show you his work.
+        {ui.buddy.invite}
       </span>
-      <span className="mt-1.5 block text-[12px] text-muted">Or click any text, and I&apos;ll read it to you.</span>
+      <span className="mt-1.5 block text-[12px] text-muted">{ui.buddy.invite2}</span>
     </button>
   )
 
@@ -413,6 +433,8 @@ export default function LightningNarrator({ ready }: { ready: boolean }) {
       onClick={toggle}
       bubble={bubble}
       invite={invite}
+      pauseLabel={ui.buddy.pauseAria}
+      playLabel={ui.buddy.playAria}
     />
   )
 }

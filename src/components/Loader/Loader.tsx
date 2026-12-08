@@ -1,228 +1,388 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { Zap } from 'lucide-react'
-import { setSoundEnabled, thunder, zap } from '../../lib/electricSound'
-import { unlockSpeech } from '../../lib/voice'
-import { startTour } from '../../lib/narration'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, Compass, Zap } from 'lucide-react'
+import { ui, voiceTour, type Lang } from '../../data/portfolio'
+import { ensureSound, thunder, whoosh, zap } from '../../lib/electricSound'
+import { cancelSpeech, initVoices, speakChunk, unlockSpeech } from '../../lib/voice'
+import { emitPulse, startTour, type Mood } from '../../lib/narration'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
+import { useLang } from '../../i18n'
+import LightningFigure, { newDrive } from '../Voice/LightningFigure'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
+type Step = 'hello' | 'lang' | 'mode'
+
+/** Types text out letter by letter; the character's mouth moves with it. */
+function Typed({ text, delay = 0, className = '' }: { text: string; delay?: number; className?: string }) {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    setCount(0)
+    let timer = 0
+    const start = window.setTimeout(() => {
+      timer = window.setInterval(() => {
+        setCount((c) => {
+          if (c >= text.length) {
+            window.clearInterval(timer)
+            return c
+          }
+          if (c % 2 === 0) emitPulse(0.35)
+          return c + 1
+        })
+      }, 26)
+    }, delay)
+    return () => {
+      window.clearTimeout(start)
+      window.clearInterval(timer)
+    }
+  }, [text, delay])
+  const done = count >= text.length
+  return (
+    <span className={`${className} ${done ? '' : 'gate-caret'}`}>
+      {text.slice(0, count)}
+      <span className="invisible">{text.slice(count)}</span>
+    </span>
+  )
+}
+
 /**
- * Intro: the page "charges" from 0 to 100 kV while small arcs crackle across
- * the screen, then a full lightning strike hits the name and the curtain lifts.
+ * The welcome gate, hosted by Hazem's lightning self:
+ *  1. it waves and says hi, with a Start button;
+ *  2. the visitor picks English or العربية;
+ *  3. they choose the narrated intro or exploring on their own.
+ * Every click is also the user gesture browsers need before sound or speech.
  */
 export default function Loader({ onComplete }: { onComplete: () => void }) {
-  const [progress, setProgress] = useState(0)
+  const { lang, setLang } = useLang()
+  const [step, setStep] = useState<Step>('hello')
   const [leaving, setLeaving] = useState(false)
-  const [struck, setStruck] = useState(false)
-  const [charged, setCharged] = useState(false)
-  const withVoice = useRef(false)
+  const [flash, setFlash] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const nameRef = useRef<HTMLHeadingElement | null>(null)
+  const strikeRef = useRef<(x: number, y: number, big?: boolean) => void>(() => undefined)
+  const withVoice = useRef(false)
+  const drive = useRef(newDrive('happy'))
+  const moodTimer = useRef(0)
 
+  const feel = (mood: Mood, ms?: number, then: Mood = 'neutral') => {
+    window.clearTimeout(moodTimer.current)
+    drive.current.mood = mood
+    if (ms) moodTimer.current = window.setTimeout(() => (drive.current.mood = then), ms)
+  }
+
+  const say = (text: string) => {
+    cancelSpeech()
+    void speakChunk(text, { rate: voiceTour.rate, pitch: voiceTour.pitch })
+  }
+
+  useEffect(() => initVoices(voiceTour.preferredVoices, voiceTour.lang), [lang])
+  useEffect(() => () => window.clearTimeout(moodTimer.current), [])
+
+  // Ambient storm behind the gate, plus big strikes on demand.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onComplete()
-      return
-    }
-
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
-    let size = canvas && ctx ? fitCanvas(canvas, ctx) : { width: 0, height: 0 }
+    if (!canvas || !ctx) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let size = fitCanvas(canvas, ctx)
     let bolts: Bolt[] = []
-    let nextArc = 0
-    let didStrike = false
-
-    const duration = 1900
-    const start = performance.now()
+    let next = 0
     let frame = 0
-    let timer = 0
 
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration)
-      setProgress(Math.round(p * 100))
-
-      if (ctx) {
-        ctx.clearRect(0, 0, size.width, size.height)
-
-        // Charging: small arcs get more frequent as voltage rises.
-        if (p < 1 && now > nextArc) {
-          nextArc = now + 420 - p * 330
-          const x = Math.random() * size.width
-          const y = Math.random() * size.height
-          const angle = Math.random() * Math.PI * 2
-          const len = 40 + p * 120
-          bolts.push(
-            createBolt({ x, y }, { x: x + Math.cos(angle) * len, y: y + Math.sin(angle) * len }, {
-              branches: 1,
-              width: 0.8 + p,
-              life: 220,
-              intensity: 0.4 + p * 0.5,
-            }),
-          )
-        }
-
-        // Full charge: the strike.
-        if (p >= 1 && !didStrike) {
-          didStrike = true
-          const rect = nameRef.current?.getBoundingClientRect()
-          const target = rect
-            ? { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.35 }
-            : { x: size.width / 2, y: size.height / 2 }
-          bolts.push(
-            createBolt({ x: target.x + (Math.random() - 0.5) * 200, y: -20 }, target, {
-              branches: 6,
-              width: 3.4,
-              life: 900,
-              chaos: 0.28,
-            }),
-          )
-          setStruck(true)
-        }
-
-        bolts = bolts.filter((bolt) => drawBolt(ctx, bolt, now))
-      }
-
-      if (p < 1 || bolts.length) {
-        frame = requestAnimationFrame(tick)
-      }
-      if (p >= 1 && !timer) {
-        timer = window.setTimeout(() => setCharged(true), 500)
-      }
+    strikeRef.current = (x, y, big = false) => {
+      if (reduced) return
+      bolts.push(
+        createBolt({ x: x + (Math.random() - 0.5) * 240, y: -20 }, { x, y }, {
+          branches: big ? 6 : 4,
+          width: big ? 3.4 : 2.4,
+          life: big ? 900 : 650,
+          chaos: 0.3,
+        }),
+      )
     }
 
+    const loop = (now: number) => {
+      ctx.clearRect(0, 0, size.width, size.height)
+      if (!reduced && now > next) {
+        next = now + 600 + Math.random() * 1000
+        const x = Math.random() * size.width
+        const y = Math.random() * size.height
+        const a = Math.random() * Math.PI * 2
+        const len = 60 + Math.random() * 120
+        bolts.push(
+          createBolt({ x, y }, { x: x + Math.cos(a) * len, y: y + Math.sin(a) * len }, {
+            branches: 1,
+            width: 1,
+            life: 260,
+            intensity: 0.5,
+          }),
+        )
+      }
+      bolts = bolts.filter((b) => drawBolt(ctx, b, now))
+      frame = requestAnimationFrame(loop)
+    }
     const onResize = () => {
-      if (canvas && ctx) size = fitCanvas(canvas, ctx)
+      size = fitCanvas(canvas, ctx)
     }
-
-    frame = requestAnimationFrame(tick)
+    frame = requestAnimationFrame(loop)
     window.addEventListener('resize', onResize)
     return () => {
       cancelAnimationFrame(frame)
-      window.clearTimeout(timer)
       window.removeEventListener('resize', onResize)
     }
-  }, [onComplete])
+  }, [])
 
-  // Runs inside the click, which is what lets browsers (incl. iOS) play sound and speech.
-  const powerOn = () => {
+  const boom = (event: React.MouseEvent, big = false) => {
+    strikeRef.current(event.clientX, event.clientY, big)
+    setFlash((n) => n + 1)
+  }
+
+  /* ---------- steps ---------- */
+
+  const start = (event: React.MouseEvent) => {
     unlockSpeech()
-    setSoundEnabled(true)
+    ensureSound()
+    zap(0.9)
+    thunder(0.5)
+    boom(event, true)
+    feel('excited', 1500, 'curious')
+    setStep('lang')
+    window.setTimeout(() => say('Hi! I am Hazem. Choose your language.'), 350)
+  }
+
+  const chooseLang = (next: Lang, event: React.MouseEvent) => {
+    unlockSpeech()
+    ensureSound()
+    zap(0.6)
+    boom(event)
+    setLang(next) // content (and the voice's language) switch right away
+    initVoices(voiceTour.preferredVoices, voiceTour.lang)
+    feel('excited', 1400, 'happy')
+    setStep('mode')
+    window.setTimeout(() => say(`${ui.gate.great} ${ui.gate.question}`), 300)
+  }
+
+  const startIntro = (event: React.MouseEvent) => {
+    unlockSpeech()
+    ensureSound()
+    cancelSpeech()
     zap(1)
     thunder(0.7)
+    boom(event, true)
+    feel('love')
     withVoice.current = true
-    setLeaving(true)
+    window.setTimeout(() => setLeaving(true), 450)
   }
+
+  const explore = (event: React.MouseEvent) => {
+    ensureSound()
+    whoosh(0.6)
+    boom(event)
+    feel('wink', 1600, 'happy')
+    withVoice.current = false
+    say(ui.gate.enjoy)
+    window.setTimeout(() => setLeaving(true), 700)
+  }
+
+  const back = () => {
+    whoosh(0.4)
+    feel('curious')
+    setStep('lang')
+  }
+
+  const Back = lang === 'ar' ? ArrowRight : ArrowLeft
+
+  /* ---------- bubble text per step ---------- */
+
+  const bubble =
+    step === 'hello' ? (
+      <>
+        <Typed text="Hi there! I'm Hazem — well, my electric self." delay={700} className="block text-[15px] text-paper sm:text-base" />
+        <Typed
+          text="أهلًا بك! أنا حازم — نسختي الكهربائية."
+          delay={1900}
+          className="mt-1.5 block font-['Cairo',sans-serif] text-[15px] text-paper/80 sm:text-base"
+        />
+      </>
+    ) : step === 'lang' ? (
+      <>
+        <Typed text="Which language do you prefer?" className="block text-[15px] text-paper sm:text-base" />
+        <Typed text="أي لغة تفضّل؟" delay={800} className="mt-1.5 block font-['Cairo',sans-serif] text-[15px] text-paper/80 sm:text-base" />
+      </>
+    ) : (
+      <span dir={ui.dir} className="block">
+        <Typed text={`${ui.gate.great} ${ui.gate.question}`} className="block text-[15px] text-paper sm:text-base" />
+      </span>
+    )
 
   return (
     <motion.div
       data-no-speak
-      className="fixed inset-0 z-[120] flex flex-col overflow-hidden bg-ink"
+      className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overflow-x-hidden bg-ink"
       initial={{ y: 0 }}
       animate={leaving ? { y: '-100%' } : { y: 0 }}
       transition={{ duration: 0.95, ease: EASE }}
       onAnimationComplete={() => {
         if (!leaving) return
         onComplete()
-        if (withVoice.current) window.setTimeout(startTour, 250)
+        if (withVoice.current) window.setTimeout(startTour, 300)
       }}
-      aria-label="Intro"
+      aria-label="Welcome"
     >
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none fixed inset-0"
         style={{
           background:
-            'radial-gradient(720px 420px at 50% 42%, rgba(59,201,255,0.16), transparent 62%), radial-gradient(520px 320px at 78% 72%, rgba(124,92,255,0.12), transparent 65%)',
+            'radial-gradient(760px 460px at 50% 38%, rgba(59,201,255,0.18), transparent 62%), radial-gradient(520px 320px at 80% 78%, rgba(124,92,255,0.14), transparent 65%)',
         }}
       />
-      <div className="pointer-events-none absolute inset-0 grid-bg opacity-[0.18] edge-fade-b" />
-      <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[#d8f4ff] mix-blend-screen"
-        initial={{ opacity: 0 }}
-        animate={struck ? { opacity: [0, 0.55, 0.1, 0.35, 0] } : { opacity: 0 }}
-        transition={{ duration: 0.6, times: [0, 0.08, 0.2, 0.3, 1] }}
-      />
+      <div className="pointer-events-none fixed inset-0 grid-bg opacity-[0.18] edge-fade-b" />
+      <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 h-full w-full" />
+      <AnimatePresence>
+        {flash ? (
+          <motion.div
+            key={flash}
+            aria-hidden
+            className="pointer-events-none fixed inset-0 bg-[#d8f4ff] mix-blend-screen"
+            initial={{ opacity: 0.45 }}
+            animate={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          />
+        ) : null}
+      </AnimatePresence>
 
-      <div className="relative flex flex-1 flex-col items-center justify-center px-6">
-        <motion.p
-          className="eyebrow flex items-center gap-2"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.1, duration: 0.7 }}
-        >
+      <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-10 text-center">
+        <p className="eyebrow flex items-center gap-2">
           <Zap size={12} className="electric-flicker fill-accent/40 text-accent" />
-          Charging — 2026
-        </motion.p>
+          Hazem Sharaf <span className="text-white/20">·</span>
+          <span className="font-['Cairo',sans-serif]">حازم شرف</span>
+        </p>
 
-        <div className="mt-5 overflow-hidden">
-          <motion.h1
-            ref={nameRef}
-            className={`display-1 text-center text-paper ${struck ? 'text-electric' : ''}`}
-            initial={{ y: '110%' }}
-            animate={{ y: 0 }}
-            transition={{ duration: 1, ease: EASE, delay: 0.15 }}
+        {/* The host: Hazem's lightning self, with a speech bubble */}
+        <div className="mt-6 flex w-full flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-6">
+          <div className="gate-in-drop">
+            <LightningFigure drive={drive} scale={0.9} />
+          </div>
+
+          <motion.div
+            key={step}
+            className={`glass relative max-w-sm rounded-2xl px-5 py-4 text-start shadow-card sm:min-w-[300px] ${step === 'hello' ? 'gate-in' : ''}`}
+            style={step === 'hello' ? { animationDelay: '0.6s' } : undefined}
+            initial={step === 'hello' ? false : { opacity: 0, scale: 0.9, x: -10 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
-            Hazem Sharaf
-          </motion.h1>
+            <span
+              aria-hidden
+              className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-l border-t border-[var(--edge)] bg-[rgba(16,19,27,0.85)] sm:-left-2 sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0 sm:border-b sm:border-t-0"
+            />
+            {bubble}
+          </motion.div>
         </div>
 
-        <motion.p
-          className="mono mt-6 text-[11px] uppercase tracking-[0.32em] text-muted"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55, duration: 0.8 }}
-        >
-          Frappe · ERPNext · Python
-        </motion.p>
-
-        <motion.div
-          className="mt-10 flex flex-col items-center gap-3"
-          initial={{ opacity: 0, y: 14 }}
-          animate={charged ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-          transition={{ duration: 0.6, ease: EASE }}
-          style={{ pointerEvents: charged ? 'auto' : 'none' }}
-        >
-          <button
-            type="button"
-            onClick={powerOn}
-            className="btn btn-primary group text-[15px]"
-            tabIndex={charged ? 0 : -1}
-          >
-            <Zap size={16} className="fill-current transition-transform duration-300 group-hover:scale-125" />
-            Power on — hear my story
-          </button>
-          <p className="mono text-[10px] uppercase tracking-[0.2em] text-muted/70">
-            Best with sound · the lightning will introduce me
-          </p>
-        </motion.div>
-      </div>
-
-      <div className="relative h-px w-full bg-white/[0.07]">
-        <motion.div
-          className="absolute inset-y-0 left-0 bg-gradient-to-r from-accent via-gold to-accent"
-          style={{ width: `${progress}%` }}
-          transition={{ ease: 'linear', duration: 0.1 }}
-        />
-        <motion.div
-          className="absolute -top-[3px] h-[7px] w-[7px] rounded-full bg-gold shadow-[0_0_20px_4px_rgba(59,201,255,0.55)]"
-          style={{ left: `${progress}%` }}
-        />
-      </div>
-
-      <div className="relative flex items-center justify-between px-6 py-6 sm:px-10">
-        <span className="mono text-[11px] tracking-[0.2em] text-muted">
-          {String(progress).padStart(3, '0')} kV
-        </span>
-        <button
-          type="button"
-          onClick={() => setLeaving(true)}
-          className="mono rounded-full border border-white/10 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-muted transition hover:border-accent/40 hover:text-paper"
-        >
-          {charged ? 'Enter quietly' : 'Skip intro'}
-        </button>
+        <div className="mt-9 w-full">
+          <AnimatePresence mode="wait">
+            {step === 'hello' ? (
+              <motion.div
+                key="hello"
+                className="gate-in"
+                style={{ animationDelay: '1s' }}
+                initial={false}
+                exit={{ opacity: 0, y: -16, filter: 'blur(6px)' }}
+                transition={{ duration: 0.4, ease: EASE }}
+              >
+                <button type="button" onClick={start} className="gate-start group">
+                  <Zap size={20} className="fill-current transition-transform duration-300 group-hover:scale-125" />
+                  <span>Start</span>
+                  <span className="text-[#02121C]/40">·</span>
+                  <span className="font-['Cairo',sans-serif]">ابدأ</span>
+                </button>
+                <p className="mono mt-4 text-[10px] uppercase tracking-[0.2em] text-muted/70">
+                  Sound on for the best experience · <span className="font-['Cairo',sans-serif]">شغّل الصوت لأفضل تجربة</span>
+                </p>
+              </motion.div>
+            ) : step === 'lang' ? (
+              <motion.div
+                key="lang"
+                className="mx-auto grid max-w-xl gap-3 sm:grid-cols-2"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16, filter: 'blur(6px)' }}
+                transition={{ duration: 0.45, ease: EASE }}
+              >
+                <button
+                  type="button"
+                  onClick={(e) => chooseLang('en', e)}
+                  onMouseEnter={() => feel('happy')}
+                  className="gate-btn group"
+                  lang="en"
+                >
+                  <span className="gate-icon">EN</span>
+                  <span className="text-start">
+                    <span className="block font-display text-xl font-semibold text-paper">English</span>
+                    <span className="block text-[13px] text-muted">Continue in English</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => chooseLang('ar', e)}
+                  onMouseEnter={() => feel('happy')}
+                  className="gate-btn group"
+                  lang="ar"
+                  dir="rtl"
+                >
+                  <span className="gate-icon font-['Cairo',sans-serif]">ع</span>
+                  <span className="text-start font-['Cairo',sans-serif]">
+                    <span className="block text-xl font-bold text-paper">العربية</span>
+                    <span className="block text-[13px] text-muted">المتابعة بالعربية</span>
+                  </span>
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="mode"
+                dir={ui.dir}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.45, ease: EASE }}
+              >
+                <div className="mx-auto grid max-w-2xl gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={startIntro}
+                    onMouseEnter={() => feel('excited')}
+                    className="gate-btn gate-btn-primary group"
+                  >
+                    <span className="gate-icon !border-transparent !bg-[#02121C] !text-gold">
+                      <Zap size={20} className="fill-current" />
+                    </span>
+                    <span className="text-start">
+                      <span className="block font-display text-lg font-semibold text-[#02121C]">{ui.gate.intro}</span>
+                      <span className="block text-[12.5px] leading-snug text-[#02121C]/75">{ui.gate.introSub}</span>
+                    </span>
+                  </button>
+                  <button type="button" onClick={explore} onMouseEnter={() => feel('wink')} className="gate-btn group">
+                    <span className="gate-icon">
+                      <Compass size={20} />
+                    </span>
+                    <span className="text-start">
+                      <span className="block font-display text-lg font-semibold text-paper">{ui.gate.explore}</span>
+                      <span className="block text-[12.5px] leading-snug text-muted">{ui.gate.exploreSub}</span>
+                    </span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={back}
+                  className="mono mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-muted transition hover:text-paper"
+                >
+                  <Back size={13} />
+                  {ui.gate.back}
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </motion.div>
   )

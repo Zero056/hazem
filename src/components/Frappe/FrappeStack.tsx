@@ -1,5 +1,5 @@
 import { Building2, Code2, FileCode2, MousePointerClick, type LucideIcon } from 'lucide-react'
-import { frappePillars, type FrappePillar } from '../../data/portfolio'
+import { frappePillars, ui, type FrappePillar } from '../../data/portfolio'
 import SectionHeading from '../animations/SectionHeading'
 import Reveal from '../animations/Reveal'
 import Tilt from '../animations/Tilt'
@@ -65,22 +65,18 @@ export default function FrappeStack() {
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHeading
                 index="04"
-                label="Framework Engineering"
+                label={ui.frappe.label}
                 title={
                   <span id="frappe-title">
-                    Inside the <span className="serif-accent text-gradient">framework.</span>
+                    {ui.frappe.title[0]} <span className="serif-accent text-gradient">{ui.frappe.title[1]}</span>
                   </span>
                 }
-                description="Frappe is not a constraint — it is a precise instrument. These are the layers I work in every day."
+                description={ui.frappe.description}
               />
 
               <Reveal delay={0.12}>
                 <div className="mt-8 space-y-2 rounded-2xl border border-white/[0.07] bg-ink/40 p-4">
-                  {[
-                    ['Client layer', 'Client Scripts · Form Events'],
-                    ['Application layer', 'DocTypes · Controllers · Hooks'],
-                    ['Data layer', 'MariaDB · SQL · Query Reports'],
-                  ].map(([layer, detail], index) => (
+                  {ui.frappe.layers.map(([layer, detail], index) => (
                     <div key={layer} className="flex items-center gap-3">
                       <span className="mono text-[9px] text-accent/70">0{index + 1}</span>
                       <div className="min-w-0 flex-1 border-b border-white/[0.06] pb-2">

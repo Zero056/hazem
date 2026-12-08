@@ -1,121 +1,100 @@
+# Hazem Sharaf — an interactive, talking portfolio
 
-A cinematic, animation-driven portfolio for **Hazem**, a Frappe & ERPNext developer and Python backend engineer.
+**Live site:** https://zero056.github.io/hazem/ · **Arabic version:** https://zero056.github.io/hazem/?lang=ar
 
-The site presents real enterprise work — ERPNext business systems, financial workflows, customisations and reporting — alongside standalone Frappe applications and clearly-labelled product concepts.
+This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer and Python backend engineer. Instead of a page you only read, it is a site that **introduces Hazem to you**, in English or Arabic, through a small character made of lightning that talks, reacts and guides you around.
 
-## Stack
+## What happens when you visit
 
-- **React 18** + **TypeScript**
-- **Vite 6** (code-split production build)
-- **Tailwind CSS 3** with a custom design-token layer
-- **Framer Motion** for component and scroll-reveal motion
-- **GSAP + ScrollTrigger** for the scroll-driven process timeline (loaded on demand)
-- **Lenis** for smooth scrolling
-- **Lucide** icons
+1. **A lightning character says hi.** Hazem's "electric self" (a little person made of electricity, with crackling hair, a face and a lightning bolt on its chest) waves at you and invites you to press **Start**.
+2. **You choose your language:** English or العربية. The whole site switches, including the layout direction and the voice.
+3. **You choose how to meet him:**
+   - **Start the intro:** the character tells Hazem's story out loud while the page scrolls itself through five short chapters (*Hello → What I do → How I think → My work → Let's build*), then continues through his projects and systems.
+   - **Explore on my own:** scroll freely. The character keeps you company and is there when you need it.
 
-## Getting started
+## What the site does
+
+- **Talks to you.** The character speaks every section using your browser's voice, with live captions and the spoken word highlighted. Its mouth moves as it talks.
+- **Shows emotion.** It waves when you arrive, looks curious when you choose a language, is proud of the work, gets excited about projects, shows heart eyes at the end, jumps when lightning strikes, and falls asleep (zzz) if you leave it alone.
+- **Moves with you.** It follows your cursor and flies over to whatever it is presenting, leaving an electric trail. Its eyes follow your mouse.
+- **Reads anything you click.** Click any paragraph, heading or project card: lightning strikes the spot and the character reads that text aloud.
+- **Lightning everywhere.** Clicking empty space calls down a lightning bolt with a real thunder crack. Buttons throw sparks.
+- **Sound design.** All sounds are generated live in the browser (thunder, crackles, an electric hum, transition whooshes), with no audio files. A mute button is always visible.
+- **Fully bilingual.** Complete English and Arabic content, right-to-left layout and an Arabic font (Cairo). You can switch any time from the navbar.
+
+## What you will learn about Hazem
+
+- **Enterprise systems** built on ERPNext: ZATCA e-invoicing for Saudi Arabia, e-invoice platform integration, Shopify and WordPress integrations, sales commissions, portfolio handover, payment reconciliation, and custom reporting.
+- **Products in progress:** Zero Touch (a modular Frappe application) and Logistics Intelligence (GPS, IoT and delivery operations in one platform), plus clearly labelled concepts.
+- **Skills:** Python, Frappe Framework, ERPNext, JavaScript, MariaDB / SQL, REST APIs, Git, Linux and Bench.
+- **How he works:** understand → architect → engineer → integrate → deliver.
+- **How to reach him:** email, phone (Egypt and Saudi Arabia), GitHub and LinkedIn.
+
+No customer names, company names, user counts or financial results are claimed, and product concepts are shown with their real status.
+
+---
+
+## بالعربية — ماذا يفعل هذا الموقع؟
+
+هذا هو الموقع الشخصي لـ **حازم شرف**، مطوّر Frappe و ERPNext ومهندس Python للأنظمة الخلفية. الموقع لا يكتفي بعرض المعلومات، بل **يعرّفك على حازم بنفسه** من خلال شخصية صغيرة مصنوعة من البرق تتكلّم وتتفاعل معك.
+
+- **شخصية البرق ترحّب بك** وتطلب منك الضغط على «ابدأ».
+- **تختار اللغة:** العربية أو الإنجليزية، فيتحوّل الموقع بالكامل بما فيه اتجاه الصفحة والصوت.
+- **تختار طريقة التعرّف:** «ابدأ التعريف» لتحكي لك الشخصية القصة بالصوت مع تمرير تلقائي، أو «تصفّح بنفسك» لتتنقّل بحرية.
+- **اضغط على أي نص** وسيضرب البرق مكانه وتقرؤه لك الشخصية بصوت مسموع.
+- **اضغط على مكان فارغ** لتستدعي صاعقة مع صوت رعد حقيقي.
+- **الشخصية لها مشاعر:** تلوّح، تتعجّب، تفخر بالأعمال، تتحمّس للمشاريع، وتنام إن تركتها.
+
+---
+
+## For developers
+
+### Run it
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:5173/hazem/
+npm run build    # production build in dist/
 ```
 
-Production build:
+Built with React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP and Lenis. Speech uses the browser's Web Speech API, and sound uses the Web Audio API.
 
-```bash
-npm run build
-npm run preview
-```
+### Edit the content
 
-## Project structure
+All text lives in two files. Components never hard-code copy:
+
+| File | Contents |
+| --- | --- |
+| `src/data/content.en.ts` | English: profile, systems, projects, skills, intro story, voice tour, interface text |
+| `src/data/content.ar.ts` | Arabic: the same structure, one-to-one |
+
+What the character says is built from this content. Edit a description and the voice says the new version.
+
+- **Intro chapters:** `introStory`
+- **Guided tour after the intro:** `voiceTour.segments`
+- **Start screen and buttons:** `ui.gate`, `ui.buddy`, and the rest of `ui`
+
+### Use your own voice
+
+Browser voices differ (Microsoft Edge has the most natural English and Arabic voices). To use real recordings instead, put one file per tour line in `public/voice/` and set `audio: 'voice/01-projects.mp3'` on that segment. The character will lip-sync to your recording.
+
+### Where things are
 
 ```
 src/
   components/
-    About/         Editorial introduction + layered "how I work" diagram
-    Enterprise/    Enterprise systems explorer with animated workflow chains
-    Frappe/        Frappe framework capability map
-    Hero/          Canvas particle field + animated ERP system map
-    Loader/        Intro sequence with skip control
-    Navbar/        Floating nav, active-section tracking, mobile overlay
-    Process/       GSAP scroll-driven timeline
-    Projects/      Product development showcase + generative visuals
-    Skills/        Capability bento grid with 3D tilt
-    Contact/       Closing section and contact channels
-    Cursor/        Desktop-only contextual cursor
-    animations/    Reveal, Magnetic, Tilt, SectionHeading primitives
-  data/
-    portfolio.ts   All personal details, systems, projects and copy
-  hooks/
-    useLenis.ts
-    usePrefersReducedMotion.ts
-  styles/
-    index.css      Design tokens, surfaces, typography, motion utilities
+    Loader/      Start screen: greeting → language → intro or explore
+    Voice/       The lightning character (LightningFigure), its movement (LightningBuddy) and voice (LightningNarrator)
+    Story/       The pinned, scroll-driven intro chapters
+    Electric/    Click-to-strike lightning and click-to-listen
+    Hero/ About/ Skills/ Enterprise/ Frappe/ Projects/ Process/ Contact/ …
+  data/          content.en.ts, content.ar.ts, and portfolio.ts (switches language)
+  lib/           lightning drawing, sound synthesis, speech, narration coordination
 ```
 
-## Editing content
+### Deploy
 
-Everything personal lives in `src/data/portfolio.ts`:
-
-- `site` — name, titles, brand statement, email, social links, navigation
-- `about` — introduction, philosophy and principles
-- `skillGroups` — capability groups and technology descriptions
-- `enterpriseSystems` — ERPNext systems, workflows, capabilities and business rules
-- `frappePillars` — framework engineering capabilities
-- `products` — standalone applications and product concepts with real statuses
-- `processSteps` — the engineering approach
-
-### Before publishing
-
-1. Confirm the canonical URL and Open Graph URLs in `index.html` (`https://zero056.github.io/hazem/`).
-2. If the repository name changes, update `base` in `vite.config.ts` and the paths in `public/404.html`.
-3. `public/og.png` is the social preview image (1200×630). Edit `public/og.svg` and re-export if the artwork changes.
-
-Contact details (email and both phone numbers) and the LinkedIn/GitHub links are defined once in the `site` object of `src/data/portfolio.ts` and are reused by the navigation, contact section and footer.
-
-## Accuracy policy
-
-The portfolio distinguishes between:
-
-1. Implemented ERPNext business systems
-2. Custom ERPNext modules and enhancements
-3. Standalone Frappe applications
-4. Product concepts and research
-
-No customer names, company names, user counts, financial results or completion dates are claimed. Product concepts are labelled with their real status.
-
-## Accessibility & performance
-
-- Semantic landmarks, skip link and visible focus states
-- Full keyboard support for the enterprise systems tabs and mobile navigation
-- `prefers-reduced-motion` respected across CSS, Framer Motion, Lenis, GSAP and canvas
-- Custom cursor and pointer-driven tilt disabled on touch devices
-- Canvas particle count reduced on coarse pointers and paused off-screen
-- No raster images; all project visuals are lightweight, original SVG compositions
-
-### Adding a new project
-
-Everything is generated from the `products` array, so no component changes are needed.
-
-1. Open `src/data/portfolio.ts`.
-2. Copy the template inside the comment block above `products`.
-3. Paste it at the end of the array and edit `id`, `index`, `title`, `kind`, `description`, `stack`, `status`, `statusTone` and `repo`.
-4. Keep exactly one project with `featured: true` — it renders as the large card. Every other project appears in the grid automatically.
-
-Available `visual` styles: `modular`, `ticket`, `fleet`, `ocr`, `copilot`.
-
-To use a real screenshot instead of a generated visual:
-
-1. Add the image to `public/projects/` (for example `public/projects/ticketing.png`).
-2. Add `image: 'projects/ticketing.png'` to that project.
-
-Enterprise systems follow the same pattern: copy an object inside `enterpriseSystems`, update its `workflow` array, and the tabbed section and animated workflow chain rebuild themselves.
-
-## Deployment
-
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds the site and publishes `dist` to GitHub Pages.
-
-See **[DEPLOY.md](./DEPLOY.md)** for the complete first-time setup, the shareable link, custom domains and troubleshooting.
+Pushing to `main` publishes the site to GitHub Pages automatically. See [DEPLOY.md](./DEPLOY.md).
 
 ## License
 

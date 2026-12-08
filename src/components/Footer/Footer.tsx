@@ -1,5 +1,5 @@
 import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react'
-import { site } from '../../data/portfolio'
+import { site, ui } from '../../data/portfolio'
 import { scrollToSection } from '../../hooks/useLenis'
 
 export default function Footer() {
@@ -11,13 +11,13 @@ export default function Footer() {
         <div className="mt-8 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-display text-lg font-medium tracking-tight text-paper">
-              Hazem Sharaf
+              {site.name}
               <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
                 / Frappe · ERPNext
               </span>
             </p>
             <p className="mt-2 max-w-sm text-[12.5px] leading-relaxed text-muted">
-              Enterprise systems, financial workflows and business automation.
+              {ui.footer.tagline}
             </p>
           </div>
 
@@ -52,7 +52,7 @@ export default function Footer() {
               onClick={() => scrollToSection('home')}
               className="ml-2 inline-flex items-center gap-2 rounded-full border border-white/10 px-3.5 py-2 text-[11px] text-muted transition hover:border-accent/30 hover:text-paper"
             >
-              Back to top
+              {ui.footer.backToTop}
               <ArrowUp size={12} />
             </button>
           </div>
@@ -63,7 +63,7 @@ export default function Footer() {
             © {new Date().getFullYear()} Hazem Sharaf — All rights reserved
           </p>
           <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted/50">
-            Built with React · TypeScript · Motion
+            {ui.footer.builtWith}
           </p>
         </div>
       </div>

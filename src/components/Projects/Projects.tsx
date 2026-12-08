@@ -1,5 +1,5 @@
 import { ArrowUpRight, ExternalLink, Info } from 'lucide-react'
-import { products, type Product } from '../../data/portfolio'
+import { products, ui, type Product } from '../../data/portfolio'
 import SectionHeading from '../animations/SectionHeading'
 import Reveal from '../animations/Reveal'
 import ProjectVisual from './ProjectVisual'
@@ -66,7 +66,7 @@ function Featured({ product }: { product: Product }) {
           </p>
 
           <div className="mt-6">
-            <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted/70">Stack</p>
+            <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted/70">{ui.projects.stack}</p>
             <div className="mt-2">
               <Stack items={product.stack} />
             </div>
@@ -81,7 +81,7 @@ function Featured({ product }: { product: Product }) {
                 className="group/link inline-flex items-center gap-2 text-sm text-paper transition-colors hover:text-gold"
               >
                 <ExternalLink size={15} className="text-accent" />
-                <span className="link-underline">View repository</span>
+                <span className="link-underline">{ui.projects.viewRepo}</span>
                 <ArrowUpRight
                   size={14}
                   className="transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
@@ -89,7 +89,7 @@ function Featured({ product }: { product: Product }) {
               </a>
             ) : (
               <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted/60">
-                Repository not public
+                {ui.projects.private}
               </span>
             )}
           </div>
@@ -144,21 +144,20 @@ export default function Projects() {
       <div className="container-page">
         <SectionHeading
           index="05"
-          label="Product Development"
+          label={ui.projects.label}
           title={
             <span id="projects-title">
-              Applications & <span className="serif-accent text-gradient">product ideas.</span>
+              {ui.projects.title[0]} <span className="serif-accent text-gradient">{ui.projects.title[1]}</span>
             </span>
           }
-          description="Standalone Frappe applications and early-stage product concepts — kept separate from the enterprise systems above."
+          description={ui.projects.description}
         />
 
         <Reveal delay={0.1}>
           <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
             <Info size={14} className="mt-0.5 shrink-0 text-muted" />
             <p className="text-[11.5px] leading-relaxed text-muted">
-              Concept projects are exploratory. They are shown with their real status and are not
-              presented as shipped products.
+              {ui.projects.note}
             </p>
           </div>
         </Reveal>

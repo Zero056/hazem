@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { about, site } from '../../data/portfolio'
+import { about, site, ui } from '../../data/portfolio'
 import SectionHeading from '../animations/SectionHeading'
 import Reveal from '../animations/Reveal'
 import Tilt from '../animations/Tilt'
@@ -13,7 +13,7 @@ function LayerStack() {
     <Tilt max={4} className="h-full">
       <div className="panel noise relative h-full overflow-hidden rounded-[24px] p-5 sm:p-7">
         <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
-          <span className="mono text-[10px] uppercase tracking-[0.2em] text-muted">how i work</span>
+          <span className="mono text-[10px] uppercase tracking-[0.2em] text-muted">{ui.about.howIWork}</span>
           <span className="mono text-[10px] text-accent">01 → 03</span>
         </div>
 
@@ -38,7 +38,7 @@ function LayerStack() {
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="font-display text-base font-medium text-paper">{layer.label}</h3>
                   <span className="mono hidden text-[9px] uppercase tracking-[0.1em] text-muted/70 sm:block">
-                    layer 0{index + 1}
+                    {ui.about.layer} 0{index + 1}
                   </span>
                 </div>
                 <p className="mono mt-1 text-[10px] uppercase tracking-[0.1em] text-accent/80">
@@ -53,7 +53,7 @@ function LayerStack() {
         <div className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-4">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
           <p className="mono text-[9px] uppercase tracking-[0.14em] text-muted">
-            Requirement → structure → automation
+            {ui.about.flow}
           </p>
         </div>
       </div>
@@ -67,7 +67,7 @@ export default function About() {
       <div className="container-page">
         <SectionHeading
           index="01"
-          label="About"
+          label={ui.about.label}
           title={
             <span id="about-title">
               {about.headline[0]}
@@ -132,7 +132,7 @@ export default function About() {
                 rel="noreferrer noopener"
                 className="link-underline mt-8 inline-flex text-sm text-paper/80 transition hover:text-gold"
               >
-                More on GitHub
+                {ui.about.moreGithub}
                 <ArrowUpRight size={15} />
               </a>
             </Reveal>

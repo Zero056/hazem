@@ -1,5 +1,5 @@
 import { Boxes, Cable, Database, LayoutTemplate, Terminal, type LucideIcon } from 'lucide-react'
-import { skillGroups, type SkillGroup } from '../../data/portfolio'
+import { skillGroups, ui, type SkillGroup } from '../../data/portfolio'
 import SectionHeading from '../animations/SectionHeading'
 import Reveal from '../animations/Reveal'
 import Tilt from '../animations/Tilt'
@@ -91,19 +91,19 @@ export default function Skills() {
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             index="02"
-            label="Capabilities"
+            label={ui.skills.label}
             title={
               <span id="skills-title">
-                A stack built for{' '}
-                <span className="serif-accent text-gradient">business systems.</span>
+                {ui.skills.title[0]}{' '}
+                <span className="serif-accent text-gradient">{ui.skills.title[1]}</span>
               </span>
             }
-            description="Not a list of languages. A working toolkit for designing, extending and operating enterprise applications."
+            description={ui.skills.description}
           />
 
           <Reveal delay={0.15} className="shrink-0 lg:max-w-[280px]">
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-              <p className="mono text-[9px] uppercase tracking-[0.18em] text-muted">Daily toolkit</p>
+              <p className="mono text-[9px] uppercase tracking-[0.18em] text-muted">{ui.skills.toolkit}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {TOOLKIT.map((tool) => (
                   <span key={tool} className="chip">

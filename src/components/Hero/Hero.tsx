@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Layers, Zap } from 'lucide-react'
-import { site } from '../../data/portfolio'
+import { site, ui } from '../../data/portfolio'
 import { scrollToSection } from '../../hooks/useLenis'
 import Magnetic from '../animations/Magnetic'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
@@ -464,7 +464,7 @@ export default function Hero({ ready }: { ready: boolean }) {
               <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5">
                 <Zap size={12} className="electric-flicker fill-accent/40 text-accent" aria-hidden />
                 <span className="mono text-[10px] uppercase tracking-[0.18em] text-paper/70">
-                  High-voltage enterprise engineering
+                  {ui.hero.badge}
                 </span>
               </span>
             </motion.div>
@@ -523,7 +523,7 @@ export default function Hero({ ready }: { ready: boolean }) {
                   onClick={() => scrollToSection('projects')}
                   className="btn btn-primary group"
                 >
-                  Explore my work
+                  {ui.hero.explore}
                   <ArrowUpRight
                     size={15}
                     className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -536,7 +536,7 @@ export default function Hero({ ready }: { ready: boolean }) {
                   onClick={() => scrollToSection('contact')}
                   className="btn btn-ghost group"
                 >
-                  Let&apos;s connect
+                  {ui.hero.connect}
                   <span className="h-1.5 w-1.5 rounded-full bg-accent transition-transform duration-300 group-hover:scale-150" />
                 </button>
               </Magnetic>
@@ -548,7 +548,7 @@ export default function Hero({ ready }: { ready: boolean }) {
               animate={ready ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 1, delay: 0.95 }}
             >
-              {['Business systems', 'Financial workflows', 'Automation'].map((item) => (
+              {ui.hero.stats.map((item) => (
                 <div key={item}>
                   <p className="mono text-[9px] uppercase leading-relaxed tracking-[0.12em] text-muted/80">
                     {item}
@@ -571,9 +571,9 @@ export default function Hero({ ready }: { ready: boolean }) {
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : { opacity: 0 }}
         transition={{ delay: 1.2, duration: 0.8 }}
-        aria-label="Scroll to my introduction"
+        aria-label={ui.hero.scrollAria}
       >
-        <span className="mono text-[9px] uppercase tracking-[0.28em] text-muted">Scroll to meet me</span>
+        <span className="mono text-[9px] uppercase tracking-[0.28em] text-muted">{ui.hero.scrollCue}</span>
         <span className="relative h-10 w-px overflow-hidden bg-white/10">
           <motion.span
             className="absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-accent to-transparent"

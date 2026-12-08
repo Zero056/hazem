@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Github, Linkedin, Mail, Menu, X, Zap } from 'lucide-react'
-import { site } from '../../data/portfolio'
+import { site, ui } from '../../data/portfolio'
+import { useLang } from '../../i18n'
 import { scrollToSection, setScrollLocked } from '../../hooks/useLenis'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export default function Navbar({ ready }: { ready: boolean }) {
   const [scrolled, setScrolled] = useState(false)
+  const { lang, setLang } = useLang()
   const [active, setActive] = useState('home')
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -114,14 +116,14 @@ export default function Navbar({ ready }: { ready: boolean }) {
               type="button"
               onClick={() => go('home')}
               className="group flex items-center gap-2.5 rounded-full px-2 py-1"
-              aria-label="Hazem Sharaf — back to top"
+              aria-label={ui.nav.home}
             >
               <span className="relative grid h-8 w-8 place-items-center rounded-full border border-accent/30 bg-accent/10">
                 <Zap size={15} className="electric-flicker fill-accent/40 text-gold" aria-hidden />
                 <span className="absolute inset-0 rounded-full bg-accent/20 opacity-0 blur-md transition group-hover:opacity-100" />
               </span>
               <span className="font-display text-[15px] font-medium tracking-tight text-paper">
-                Hazem Sharaf
+                {site.name}
                 <span className="ml-1.5 hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted lg:inline">
                   / ERP
                 </span>
@@ -152,11 +154,20 @@ export default function Navbar({ ready }: { ready: boolean }) {
             </nav>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+                className="grid h-9 min-w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-semibold text-paper transition hover:border-accent/50 hover:text-gold"
+                lang={lang === 'ar' ? 'en' : 'ar'}
+                aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+              >
+                <span className={lang === 'ar' ? '' : "font-['Cairo',sans-serif]"}>{ui.switchTo}</span>
+              </button>
               <a
                 href={`mailto:${site.email}`}
                 className="group hidden items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-[12.5px] font-medium text-ink transition hover:bg-gold sm:inline-flex"
               >
-                Let&apos;s talk
+                {ui.nav.talk}
                 <ArrowUpRight
                   size={14}
                   className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -167,7 +178,7 @@ export default function Navbar({ ready }: { ready: boolean }) {
                 type="button"
                 onClick={() => setOpen(true)}
                 className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-paper lg:hidden"
-                aria-label="Open menu"
+                aria-label={ui.nav.openMenu}
                 aria-expanded={open}
                 aria-controls="mobile-menu"
               >
@@ -211,7 +222,7 @@ export default function Navbar({ ready }: { ready: boolean }) {
                   type="button"
                   onClick={() => setOpen(false)}
                   className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04]"
-                  aria-label="Close menu"
+                  aria-label={ui.nav.closeMenu}
                 >
                   <X size={18} />
                 </button>

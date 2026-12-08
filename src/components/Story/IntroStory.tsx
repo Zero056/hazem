@@ -11,7 +11,7 @@ import {
   type MotionValue,
 } from 'framer-motion'
 import { ArrowUpRight, Pause, Play, Volume2, VolumeX, Zap } from 'lucide-react'
-import { introStory, type StoryChapter } from '../../data/portfolio'
+import { introStory, ui, type StoryChapter } from '../../data/portfolio'
 import { scrollToSection, scrollToY } from '../../hooks/useLenis'
 import { strike } from '../Electric/ElectricLayer'
 import { jagged } from '../../lib/lightning'
@@ -32,12 +32,23 @@ import {
   registerStopper,
   release,
   setAnchor,
+  setContextMood,
+  type Mood,
   setStoryPlaying,
 } from '../../lib/narration'
 import { voiceTour } from '../../data/portfolio'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const N = introStory.length
+
+/** How the lightning character feels in each chapter. */
+const CHAPTER_MOOD: Record<string, Mood> = {
+  hello: 'happy',
+  craft: 'proud',
+  mindset: 'curious',
+  work: 'excited',
+  spark: 'love',
+}
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 const voiceOf = (c: StoryChapter) => c.voice ?? `${c.title} ${c.body}`
 
@@ -81,7 +92,7 @@ function Rail({
             onClick={() => onJump(i)}
             className="group absolute left-0 flex -translate-y-1/2 items-center gap-3"
             style={{ top: `${(i / (N - 1)) * 100}%` }}
-            aria-label={`Go to chapter ${i + 1}: ${chapter.kicker}`}
+            aria-label={`${ui.story.chapterAria} ${i + 1}: ${chapter.kicker}`}
             aria-current={i === index ? 'step' : undefined}
           >
             <span className="grid w-10 place-items-center">
@@ -218,7 +229,9 @@ export default function IntroStory() {
       const chapter = introStory[i]
       const chunks = chunkText(voiceOf(chapter))
       setNarrating(true)
-      setSpokenUntil(0)
+      // Dim-and-light-up only works when the spoken words are the printed words.
+      const tracks = chunks.some((chunk) => chapter.body.includes(chunk))
+      setSpokenUntil(tracks ? 0 : null)
       setCurrent(null)
 
       let searchFrom = 0
@@ -398,6 +411,11 @@ export default function IntroStory() {
     return () => setAnchor('story', null)
   }, [inView])
 
+  useEffect(() => {
+    setContextMood('story', inView ? CHAPTER_MOOD[introStory[index].id] ?? 'happy' : null)
+    return () => setContextMood('story', null)
+  }, [inView, index])
+
   // Leaving the story while narrating manually: stop talking.
   useEffect(() => {
     if (!inView && !playingRef.current && narrating) hush()
@@ -557,11 +575,11 @@ export default function IntroStory() {
                     transition={{ duration: 0.7, ease: EASE, delay: 0.6 }}
                   >
                     <button type="button" className="btn btn-primary group" onClick={() => scrollToSection('projects')}>
-                      See my work
+                      {ui.story.seeWork}
                       <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </button>
                     <button type="button" className="btn btn-ghost" onClick={() => scrollToSection('contact')}>
-                      Let&apos;s talk
+                      {ui.story.talk}
                     </button>
                   </motion.div>
                 ) : null}
@@ -583,7 +601,7 @@ export default function IntroStory() {
                 />
               </span>
               <span className="mono text-[10px] uppercase tracking-[0.2em] text-muted">
-                {index < N - 1 ? 'Scroll to charge' : 'Fully charged'} · {String(index + 1).padStart(2, '0')}/
+                {index < N - 1 ? ui.story.scroll : ui.story.charged} · {String(index + 1).padStart(2, '0')}/
                 {String(N).padStart(2, '0')}
               </span>
             </div>
@@ -592,7 +610,7 @@ export default function IntroStory() {
                 type="button"
                 onClick={toggleSound}
                 className="glass grid h-10 w-10 place-items-center rounded-full text-muted transition hover:text-paper"
-                aria-label={sound ? 'Mute lightning sounds' : 'Turn on lightning sounds'}
+                aria-label={sound ? ui.story.soundOff : ui.story.soundOn}
                 aria-pressed={sound}
               >
                 {sound ? <Volume2 size={15} /> : <VolumeX size={15} />}
@@ -600,7 +618,7 @@ export default function IntroStory() {
               {ttsSupported ? (
                 <button type="button" onClick={togglePlay} className="btn btn-ghost !px-4 !py-2.5 text-[13px]">
                   {playing ? <Pause size={14} /> : <Play size={14} className="fill-current" />}
-                  {playing ? 'Pause' : 'Play my intro'}
+                  {playing ? ui.story.pause : ui.story.play}
                 </button>
               ) : null}
             </div>

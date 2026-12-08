@@ -1,16 +1,15 @@
 import { ArrowUpRight, Github, Linkedin, Mail, Phone } from 'lucide-react'
-import { site } from '../../data/portfolio'
+import { site, ui } from '../../data/portfolio'
 import Reveal from '../animations/Reveal'
 import Magnetic from '../animations/Magnetic'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 
-const CHANNELS = [
-  { label: 'Email', value: site.email, href: `mailto:${site.email}`, icon: Mail },
-  { label: 'GitHub', value: `@${site.githubHandle}`, href: site.github, icon: Github },
-  { label: 'LinkedIn', value: 'Connect professionally', href: site.linkedin, icon: Linkedin },
-]
-
 export default function Contact() {
+  const CHANNELS = [
+    { label: ui.contact.email, value: site.email, href: `mailto:${site.email}`, icon: Mail },
+    { label: 'GitHub', value: `@${site.githubHandle}`, href: site.github, icon: Github },
+    { label: 'LinkedIn', value: ui.contact.linkedinValue, href: site.linkedin, icon: Linkedin },
+  ]
   const reduced = usePrefersReducedMotion()
 
   return (
@@ -50,21 +49,21 @@ export default function Contact() {
               <div className="flex items-center gap-4">
                 <span className="mono text-[11px] tracking-[0.2em] text-accent">07</span>
                 <span className="h-px w-10 bg-gradient-to-r from-accent/70 to-transparent sm:w-14" />
-                <span className="eyebrow">Contact</span>
+                <span className="eyebrow">{ui.contact.label}</span>
               </div>
             </Reveal>
 
             <Reveal delay={0.06} y={34}>
               <h2 id="contact-title" className="display-1 mt-6 max-w-3xl text-paper">
-                Have something{' '}
-                <span className="serif-accent text-gradient">complex</span>
-                <br className="hidden sm:block" /> to build?
+                {ui.contact.title[0]}{' '}
+                <span className="serif-accent text-gradient">{ui.contact.title[1]}</span>
+                <br className="hidden sm:block" /> {ui.contact.title[2]}
               </h2>
             </Reveal>
 
             <Reveal delay={0.12}>
               <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">
-                Let&apos;s turn your next business challenge into a powerful software solution.
+                {ui.contact.body}
               </p>
             </Reveal>
 
@@ -72,7 +71,7 @@ export default function Contact() {
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Magnetic>
                   <a href={`mailto:${site.email}`} className="btn btn-primary group">
-                    Start a conversation
+                    {ui.contact.start}
                     <ArrowUpRight
                       size={16}
                       className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -96,7 +95,7 @@ export default function Contact() {
             <Reveal delay={0.22}>
               <div className="mt-7 flex flex-wrap items-center gap-2">
                 <span className="mono mr-1 text-[9px] uppercase tracking-[0.16em] text-muted/60">
-                  Direct lines
+                  {ui.contact.directLines}
                 </span>
                 {site.phones.map((phone) => (
                   <a

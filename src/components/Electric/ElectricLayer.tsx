@@ -3,6 +3,7 @@ import { site } from '../../data/portfolio'
 import { crackle, ensureSound, zap } from '../../lib/electricSound'
 import { createBolt, createSparks, drawBolt, drawSpark, fitCanvas, type Bolt, type Spark } from '../../lib/lightning'
 import { unlockSpeech } from '../../lib/voice'
+import { flashMood } from '../../lib/narration'
 
 const INTERACTIVE = 'a, button, [role="button"], input, textarea, select, label'
 const READABLE = 'p, h1, h2, h3, h4, h5, li, blockquote, dd, dt, figcaption'
@@ -114,6 +115,7 @@ export default function ElectricLayer() {
       }
       // Empty space: the visitor called lightning down, so let them hear it too.
       ensureSound()
+      flashMood('surprised', 800)
       boltAt(event.clientX, event.clientY, 0.7)
     }
 

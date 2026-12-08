@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { processSteps } from '../../data/portfolio'
+import { processSteps, ui } from '../../data/portfolio'
 import SectionHeading from '../animations/SectionHeading'
 import Reveal from '../animations/Reveal'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
@@ -81,21 +81,21 @@ export default function Process() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading
               index="06"
-              label="Approach"
+              label={ui.process.label}
               title={
                 <span id="approach-title">
-                  From business complexity to{' '}
-                  <span className="serif-accent text-gradient">software clarity.</span>
+                  {ui.process.title[0]}{' '}
+                  <span className="serif-accent text-gradient">{ui.process.title[1]}</span>
                 </span>
               }
-              description="A repeatable path from an operational problem to a system a team can run with confidence."
+              description={ui.process.description}
             />
 
             <Reveal delay={0.12}>
               <div className="mt-9 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
-                <p className="mono text-[9px] uppercase tracking-[0.18em] text-accent">Principle</p>
+                <p className="mono text-[9px] uppercase tracking-[0.18em] text-accent">{ui.process.principle}</p>
                 <p className="mt-3 font-display text-[15px] leading-relaxed text-paper/80">
-                  “A good system makes the business rule obvious — and makes breaking it difficult.”
+                  {ui.process.quote}
                 </p>
               </div>
             </Reveal>

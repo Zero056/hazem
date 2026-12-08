@@ -19,20 +19,26 @@ export const ttsSupported =
 
 let chosen: SpeechSynthesisVoice | null = null
 let preferred: string[] = []
+let wantedLang = 'en-US'
 let unlocked = false
 let lastCancel = 0
 const live = new Set<SpeechSynthesisUtterance>()
 
+const norm = (lang: string) => lang.replace('_', '-').toLowerCase()
+
 function pickVoice(voices: SpeechSynthesisVoice[]) {
-  const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang))
-  const pool = english.length ? english : voices
+  const base = norm(wantedLang).slice(0, 2)
+  const pool = voices.filter((v) => norm(v.lang).startsWith(base))
+  // No voice for this language: return null and let the browser choose by
+  // `lang`, rather than reading Arabic with an English voice.
+  if (!pool.length) return null
   const score = (v: SpeechSynthesisVoice) => {
     let s = 0
     const index = preferred.findIndex((name) => v.name.includes(name))
     if (index >= 0) s += 100 - index * 5
     if (/natural|neural|online|premium|enhanced/i.test(v.name)) s += 60
     if (/google/i.test(v.name)) s += 20
-    if (/^en[-_](US|GB)/i.test(v.lang)) s += 8
+    if (norm(v.lang) === norm(wantedLang)) s += 8
     // Novelty voices on Apple devices.
     if (/albert|bad news|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|jester|organ|superstar|wobble/i.test(v.name)) s -= 200
     return s
@@ -47,8 +53,10 @@ function refreshVoices() {
 }
 
 /** Call once on mount. Returns a cleanup function. */
-export function initVoices(preferredNames: string[]) {
+export function initVoices(preferredNames: string[], lang = 'en-US') {
   preferred = preferredNames
+  wantedLang = lang
+  chosen = null
   if (!ttsSupported) return () => {}
   refreshVoices()
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices)
@@ -56,7 +64,7 @@ export function initVoices(preferredNames: string[]) {
   const poll = window.setInterval(() => {
     refreshVoices()
     tries += 1
-    if (chosen || tries > 20) window.clearInterval(poll)
+    if (chosen || tries > 12) window.clearInterval(poll)
   }, 250)
   return () => {
     window.clearInterval(poll)
@@ -109,7 +117,7 @@ export async function speakChunk(text: string, opts: SpeakOptions = {}) {
   await new Promise<void>((resolve) => {
     const u = new SpeechSynthesisUtterance(text)
     if (chosen) u.voice = chosen
-    u.lang = chosen?.lang ?? 'en-US'
+    u.lang = chosen?.lang ?? wantedLang
     u.rate = opts.rate ?? 1
     u.pitch = opts.pitch ?? 1
     u.volume = 1
@@ -141,7 +149,7 @@ export async function speakChunk(text: string, opts: SpeakOptions = {}) {
 
 /** Splits text into natural, short chunks (sentences; long ones at commas). */
 export function chunkText(text: string) {
-  const sentences = (text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) ?? [text]).map((s) => s.trim()).filter(Boolean)
+  const sentences = (text.match(/[^.!?؟]+[.!?؟]+["')\]»]*\s*|[^.!?؟]+$/g) ?? [text]).map((s) => s.trim()).filter(Boolean)
   const out: string[] = []
   for (const sentence of sentences) {
     if (sentence.length <= 220) {
@@ -150,7 +158,12 @@ export function chunkText(text: string) {
     }
     // Very long sentences stall some engines; break at commas.
     let current = ''
-    const parts = sentence.split(/,\s+/).map((p, i, all) => (i < all.length - 1 ? `${p},` : p))
+    const parts = sentence.split(/([,،])\s+/).reduce<string[]>((acc, part, i) => {
+      // keep each comma (Latin or Arabic) attached to the phrase before it
+      if (i % 2 === 1) acc[acc.length - 1] += part
+      else acc.push(part)
+      return acc
+    }, [])
     for (const part of parts) {
       if ((current + ' ' + part).trim().length > 200 && current) {
         out.push(current.trim())

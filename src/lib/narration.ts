@@ -39,6 +39,28 @@ export function getAnchor(): Element | null {
   return el && el.isConnected ? el : null
 }
 
+/* ---- the character's emotions ---- */
+
+export type Mood = 'neutral' | 'happy' | 'excited' | 'proud' | 'curious' | 'love' | 'surprised' | 'sleepy' | 'wink'
+
+const contextMoods: Partial<Record<Speaker, Mood | null>> = {}
+let flash: { mood: Mood; until: number } | null = null
+
+/** The mood that fits what is being presented right now (null to clear). */
+export function setContextMood(who: Speaker, mood: Mood | null) {
+  contextMoods[who] = mood
+}
+
+/** A short reaction (surprise at a strike, joy at a click…). */
+export function flashMood(mood: Mood, ms = 1200) {
+  flash = { mood, until: performance.now() + ms }
+}
+
+export function currentMood(now = performance.now()): Mood | null {
+  if (flash && now < flash.until) return flash.mood
+  return contextMoods.narrator ?? contextMoods.story ?? null
+}
+
 /* ---- energy pulses: make the character talk with whoever is speaking ---- */
 
 const pulseListeners = new Set<(amount: number) => void>()

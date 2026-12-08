@@ -524,3 +524,179 @@ html.lenis body {
   height: 100vh;
   height: 100svh;
 }
+
+/* ------------------------------------------------------------------ */
+/* Welcome gate                                                        */
+/* ------------------------------------------------------------------ */
+
+.gate-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  border-radius: 1.25rem;
+  border: 1px solid var(--edge-strong);
+  background: rgba(16, 19, 27, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 1.1rem 1.25rem;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s, background-color 0.35s,
+    box-shadow 0.35s;
+}
+.gate-btn:hover {
+  transform: translateY(-3px);
+  border-color: rgba(59, 201, 255, 0.55);
+  background: rgba(59, 201, 255, 0.07);
+  box-shadow: 0 18px 50px -24px rgba(59, 201, 255, 0.7);
+}
+.gate-btn-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #b8f3ff, #3bc9ff 55%, #7c5cff);
+  box-shadow: 0 16px 50px -18px rgba(59, 201, 255, 0.8);
+}
+.gate-btn-primary:hover {
+  background: linear-gradient(135deg, #eafbff, #5ad3ff 55%, #8d72ff);
+  box-shadow: 0 22px 60px -18px rgba(59, 201, 255, 0.95);
+}
+.gate-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  height: 3rem;
+  width: 3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 201, 255, 0.35);
+  background: rgba(59, 201, 255, 0.1);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Arabic / RTL                                                        */
+/* ------------------------------------------------------------------ */
+
+html[lang='ar'] {
+  --font-sans: 'Cairo', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Cairo', 'Space Grotesk', ui-sans-serif, sans-serif;
+  --font-serif: 'Cairo', Georgia, serif;
+}
+html[lang='ar'] body,
+html[lang='ar'] .font-sans,
+html[lang='ar'] .font-display,
+html[lang='ar'] .font-mono,
+html[lang='ar'] .mono,
+html[lang='ar'] .eyebrow,
+html[lang='ar'] .chip {
+  font-family: 'Cairo', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+/* Letter-spacing breaks Arabic letter joining; uppercase is meaningless. */
+html[lang='ar'] * {
+  letter-spacing: normal !important;
+}
+html[lang='ar'] .serif-accent {
+  font-style: normal;
+  font-weight: 800;
+}
+html[lang='ar'] .display-1,
+html[lang='ar'] .display-2,
+html[lang='ar'] .display-3 {
+  line-height: 1.3;
+  font-weight: 700;
+}
+html[lang='ar'] .mono,
+html[lang='ar'] .eyebrow {
+  font-size: 0.8rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lightning character                                                 */
+/* ------------------------------------------------------------------ */
+
+.buddy-emote {
+  position: absolute;
+  top: 2%;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(59, 201, 255, 0.9);
+  animation: emote-float 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+@keyframes emote-float {
+  0% { opacity: 0; transform: translate(0, 10px) scale(0.6) rotate(-10deg); }
+  20% { opacity: 1; transform: translate(4px, -6px) scale(1.1) rotate(6deg); }
+  100% { opacity: 0; transform: translate(14px, -46px) scale(0.9) rotate(-4deg); }
+}
+.buddy-heart {
+  animation: heart-beat 0.7s ease-in-out infinite;
+}
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+}
+.gate-caret::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline-start: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: caret-blink 0.9s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buddy-emote, .buddy-heart, .gate-caret::after { animation: none !important; }
+  .buddy-emote { display: none; }
+}
+
+.gate-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 999px;
+  padding: 1.05rem 2.2rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #02121c;
+  background: linear-gradient(135deg, #eafbff, #3bc9ff 55%, #7c5cff);
+  box-shadow: 0 0 0 0 rgba(59, 201, 255, 0.6), 0 18px 50px -16px rgba(59, 201, 255, 0.9);
+  animation: start-pulse 2.2s ease-out infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gate-start:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+@keyframes start-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(59, 201, 255, 0.55), 0 18px 50px -16px rgba(59, 201, 255, 0.9); }
+  70% { box-shadow: 0 0 0 18px rgba(59, 201, 255, 0), 0 18px 50px -16px rgba(59, 201, 255, 0.9); }
+  100% { box-shadow: 0 0 0 0 rgba(59, 201, 255, 0), 0 18px 50px -16px rgba(59, 201, 255, 0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-start { animation: none; }
+}
+
+/* Gate entrances are pure CSS so they always play, even if JS animation stalls. */
+.gate-in {
+  animation: gate-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.gate-in-drop {
+  animation: gate-drop 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+@keyframes gate-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gate-drop {
+  0% { opacity: 0; transform: translateY(-60px) scale(0.8); }
+  70% { opacity: 1; transform: translateY(6px) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-in, .gate-in-drop { animation: none; }
+}

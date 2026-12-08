@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, ChevronRight } from 'lucide-react'
-import { enterpriseSystems, type EnterpriseSystem } from '../../data/portfolio'
+import { enterpriseSystems, ui, type EnterpriseSystem } from '../../data/portfolio'
 import SectionHeading from '../animations/SectionHeading'
 import Reveal from '../animations/Reveal'
 
@@ -78,12 +78,12 @@ function SystemDetail({ system }: { system: EnterpriseSystem }) {
       </p>
 
       <div className="mt-6">
-        <p className="mono text-[9px] uppercase tracking-[0.18em] text-muted">Workflow</p>
+        <p className="mono text-[9px] uppercase tracking-[0.18em] text-muted">{ui.systems.workflow}</p>
         <WorkflowChain steps={system.workflow} systemId={system.id} />
       </div>
 
       <div className="mt-6">
-        <p className="mono text-[9px] uppercase tracking-[0.18em] text-muted">Capabilities</p>
+        <p className="mono text-[9px] uppercase tracking-[0.18em] text-muted">{ui.systems.capabilities}</p>
         <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {system.capabilities.map((capability, index) => (
             <motion.li
@@ -102,7 +102,7 @@ function SystemDetail({ system }: { system: EnterpriseSystem }) {
 
       {system.rules ? (
         <div className="mt-6 rounded-xl border border-accent/20 bg-accent/[0.05] p-4">
-          <p className="mono text-[9px] uppercase tracking-[0.16em] text-gold">Business rules</p>
+          <p className="mono text-[9px] uppercase tracking-[0.16em] text-gold">{ui.systems.rules}</p>
           <ul className="mt-2 space-y-1.5">
             {system.rules.map((rule) => (
               <li key={rule} className="flex gap-2 text-[12px] leading-relaxed text-paper/70">
@@ -116,7 +116,7 @@ function SystemDetail({ system }: { system: EnterpriseSystem }) {
 
       {system.scenarios ? (
         <div className="mt-5">
-          <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted">Handover scenarios</p>
+          <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted">{ui.systems.scenarios}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {system.scenarios.map((scenario) => (
               <span key={scenario} className="chip text-paper/70">
@@ -129,7 +129,7 @@ function SystemDetail({ system }: { system: EnterpriseSystem }) {
 
       {system.reports ? (
         <div className="mt-5">
-          <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted">Report examples</p>
+          <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted">{ui.systems.reports}</p>
           <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
             {system.reports.map((report) => (
               <li key={report} className="flex gap-2 text-[12px] leading-relaxed text-paper/70">
@@ -186,21 +186,21 @@ export default function Enterprise() {
       <div className="container-page">
         <SectionHeading
           index="03"
-          label="Enterprise Systems"
+          label={ui.systems.label}
           title={
             <span id="systems-title">
-              Enterprise systems &{' '}
-              <span className="serif-accent text-gradient">business solutions.</span>
+              {ui.systems.title[0]}{' '}
+              <span className="serif-accent text-gradient">{ui.systems.title[1]}</span>
             </span>
           }
-          description="The core of my work: ERPNext systems built around real operational workflows — financial processes, commissions, handovers, reconciliation and reporting."
+          description={ui.systems.description}
         />
 
         <div className="mt-12 grid gap-5 lg:mt-16 lg:grid-cols-[320px_1fr] lg:gap-6">
           <Reveal className="min-w-0">
             <div
               role="tablist"
-              aria-label="Enterprise systems"
+              aria-label={ui.systems.tablist}
               aria-orientation="vertical"
               onKeyDown={onKeyDown}
               className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
@@ -258,9 +258,9 @@ export default function Enterprise() {
             </div>
 
             <div className="mt-6 hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 lg:block">
-              <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted/70">Scope</p>
+              <p className="mono text-[9px] uppercase tracking-[0.16em] text-muted/70">{ui.systems.scope}</p>
               <p className="mt-2 text-[12px] leading-relaxed text-muted">
-                Implemented ERPNext systems, custom modules and reporting — not standalone demos.
+                {ui.systems.scopeText}
               </p>
             </div>
           </Reveal>
