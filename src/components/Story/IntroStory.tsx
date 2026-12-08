@@ -13,7 +13,8 @@ import {
 import { ArrowUpRight, Pause, Play, Volume2, VolumeX, Zap } from 'lucide-react'
 import { introStory, type StoryChapter } from '../../data/portfolio'
 import { scrollToSection, scrollToY } from '../../hooks/useLenis'
-import { createBolt, drawBolt, fitCanvas, jagged, type Bolt } from '../../lib/lightning'
+import { strike } from '../Electric/ElectricLayer'
+import { jagged } from '../../lib/lightning'
 import {
   crackle,
   ensureSound,
@@ -21,7 +22,6 @@ import {
   onSoundChange,
   setSoundEnabled,
   whoosh,
-  zap,
 } from '../../lib/electricSound'
 import { cancelSpeech, chunkText, isSpeaking, speakChunk, ttsSupported, unlockSpeech } from '../../lib/voice'
 import {
@@ -31,6 +31,7 @@ import {
   onPulse,
   registerStopper,
   release,
+  setAnchor,
   setStoryPlaying,
 } from '../../lib/narration'
 import { voiceTour } from '../../data/portfolio'
@@ -39,135 +40,6 @@ const EASE = [0.22, 1, 0.36, 1] as const
 const N = introStory.length
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 const voiceOf = (c: StoryChapter) => c.voice ?? `${c.title} ${c.body}`
-
-/* ------------------------------------------------------------------ */
-/* Charge core — the energy orb the story is told through             */
-/* ------------------------------------------------------------------ */
-
-function ChargeCore({ index, active }: { index: number; active: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const energy = useRef(0)
-  const strikeRef = useRef<(() => void) | null>(null)
-
-  useEffect(() => onPulse((amount) => (energy.current = Math.min(1, energy.current + amount))), [])
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx || !active) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let size = fitCanvas(canvas, ctx)
-    let bolts: Bolt[] = []
-    let frame = 0
-    let smooth = 0
-    let nextArc = 0
-    let ring = 0
-
-    strikeRef.current = () => {
-      energy.current = 1
-      ring = 1
-      if (reduced) return
-      const cx = size.width / 2
-      const cy = size.height / 2
-      bolts.push(
-        createBolt({ x: cx + (Math.random() - 0.5) * size.width * 0.5, y: -10 }, { x: cx, y: cy }, {
-          branches: 5,
-          width: 2.6,
-          life: 700,
-          chaos: 0.3,
-        }),
-      )
-    }
-
-    const loop = (now: number) => {
-      const { width, height } = size
-      const cx = width / 2
-      const cy = height / 2
-      const r = Math.min(width, height) * 0.16
-      smooth += (energy.current - smooth) * 0.18
-      const e = smooth
-      ctx.clearRect(0, 0, width, height)
-
-      // Halo
-      const halo = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 3.2)
-      halo.addColorStop(0, `rgba(59,201,255,${0.28 + e * 0.35})`)
-      halo.addColorStop(0.4, `rgba(124,92,255,${0.08 + e * 0.12})`)
-      halo.addColorStop(1, 'rgba(8,9,13,0)')
-      ctx.fillStyle = halo
-      ctx.fillRect(0, 0, width, height)
-
-      // Shock ring on chapter change
-      if (ring > 0.01) {
-        ctx.beginPath()
-        ctx.strokeStyle = `rgba(184,243,255,${ring * 0.6})`
-        ctx.lineWidth = 1.5
-        ctx.arc(cx, cy, r * (1 + (1 - ring) * 2.6), 0, Math.PI * 2)
-        ctx.stroke()
-        ring *= 0.94
-      }
-
-      // Orbit rings
-      ctx.save()
-      ctx.translate(cx, cy)
-      for (let k = 0; k < 3; k += 1) {
-        ctx.rotate((now / (9000 + k * 4000)) * (k % 2 ? -1 : 1) * Math.PI * 2 * 0.05)
-        ctx.beginPath()
-        ctx.strokeStyle = `rgba(184,243,255,${0.08 + e * 0.12})`
-        ctx.setLineDash([2, 10 + k * 6])
-        ctx.ellipse(0, 0, r * (1.7 + k * 0.45), r * (0.55 + k * 0.2), k * 0.9, 0, Math.PI * 2)
-        ctx.stroke()
-      }
-      ctx.restore()
-      ctx.setLineDash([])
-
-      // Core sphere
-      const core = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r * (1 + e * 0.15))
-      core.addColorStop(0, 'rgba(240,252,255,0.95)')
-      core.addColorStop(0.35, `rgba(120,215,255,${0.75 + e * 0.2})`)
-      core.addColorStop(1, 'rgba(30,60,140,0.15)')
-      ctx.beginPath()
-      ctx.fillStyle = core
-      ctx.arc(cx, cy, r * (1 + e * 0.15), 0, Math.PI * 2)
-      ctx.fill()
-
-      // Surface arcs — more as energy rises
-      if (!reduced && (now > nextArc || Math.random() < e * 0.4)) {
-        nextArc = now + 260 + Math.random() * 600
-        const angle = Math.random() * Math.PI * 2
-        const from = { x: cx + Math.cos(angle) * r * 0.9, y: cy + Math.sin(angle) * r * 0.9 }
-        const reach = r * (1.5 + e * 1.6 + Math.random() * 0.6)
-        const to = { x: cx + Math.cos(angle + (Math.random() - 0.5) * 0.6) * reach, y: cy + Math.sin(angle) * reach }
-        bolts.push(createBolt(from, to, { branches: 1 + Math.round(e * 2), width: 0.9 + e * 1.2, life: 240, chaos: 0.45 }))
-      }
-
-      bolts = bolts.filter((b) => drawBolt(ctx, b, now))
-      energy.current *= 0.94
-      frame = requestAnimationFrame(loop)
-    }
-
-    const onResize = () => {
-      size = fitCanvas(canvas, ctx)
-    }
-    frame = requestAnimationFrame(loop)
-    window.addEventListener('resize', onResize)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('resize', onResize)
-      strikeRef.current = null
-    }
-  }, [active])
-
-  const first = useRef(true)
-  useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    strikeRef.current?.()
-  }, [index])
-
-  return <canvas ref={canvasRef} aria-hidden className="h-full w-full" />
-}
 
 /* ------------------------------------------------------------------ */
 /* Lightning progress rail                                             */
@@ -304,6 +176,7 @@ function CountUp({ value, delay }: { value: number; delay: number }) {
 
 export default function IntroStory() {
   const sectionRef = useRef<HTMLElement | null>(null)
+  const contentRef = useRef<HTMLDivElement | null>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 })
@@ -494,7 +367,11 @@ export default function IntroStory() {
 
     if (inView) {
       whoosh(0.55)
-      window.setTimeout(() => zap(0.45), 140)
+      // Lightning strikes the new headline as it arrives.
+      window.setTimeout(() => {
+        const title = contentRef.current?.querySelector('h2')?.getBoundingClientRect()
+        if (title) strike(title.left + Math.min(title.width, 520) * (0.2 + Math.random() * 0.6), title.top + 10)
+      }, 260)
     }
 
     // Manual scrolling with narration on: speak once the visitor settles.
@@ -514,6 +391,12 @@ export default function IntroStory() {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+
+  // While the story is on screen, the character stands beside it and presents.
+  useEffect(() => {
+    setAnchor('story', inView ? contentRef.current : null)
+    return () => setAnchor('story', null)
+  }, [inView])
 
   // Leaving the story while narrating manually: stop talking.
   useEffect(() => {
@@ -602,7 +485,7 @@ export default function IntroStory() {
         <div className="container-page relative z-10 flex items-center gap-8 lg:gap-12">
           <Rail progress={progress} index={index} onJump={jump} />
 
-          <div className="relative min-w-0 flex-1">
+          <div ref={contentRef} className="relative min-w-0 flex-1 lg:max-w-[min(780px,58vw)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={chapter.id}
@@ -686,9 +569,6 @@ export default function IntroStory() {
             </AnimatePresence>
           </div>
 
-          <div className="pointer-events-none absolute right-[-10%] top-1/2 aspect-square w-[70vw] max-w-[620px] -translate-y-1/2 opacity-40 sm:opacity-60 lg:static lg:w-[38%] lg:translate-y-0 lg:opacity-100">
-            <ChargeCore index={index} active={inView} />
-          </div>
         </div>
 
         {/* Controls */}

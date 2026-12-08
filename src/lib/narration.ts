@@ -25,7 +25,21 @@ export function registerStopper(who: Speaker, stop: () => void) {
   }
 }
 
-/* ---- energy pulses: make the orb flicker with whoever is speaking ---- */
+/* ---- where the lightning character should stand ---- */
+
+const anchors: Partial<Record<Speaker, Element | null>> = {}
+
+/** Pin the character beside an element (null to release). The narrator outranks the story. */
+export function setAnchor(who: Speaker, el: Element | null) {
+  anchors[who] = el
+}
+
+export function getAnchor(): Element | null {
+  const el = anchors.narrator ?? anchors.story ?? null
+  return el && el.isConnected ? el : null
+}
+
+/* ---- energy pulses: make the character talk with whoever is speaking ---- */
 
 const pulseListeners = new Set<(amount: number) => void>()
 

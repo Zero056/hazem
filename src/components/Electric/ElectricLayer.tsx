@@ -7,7 +7,7 @@ import { unlockSpeech } from '../../lib/voice'
 const INTERACTIVE = 'a, button, [role="button"], input, textarea, select, label'
 const READABLE = 'p, h1, h2, h3, h4, h5, li, blockquote, dd, dt, figcaption'
 
-export type SpeakRequest = { text: string; label: string }
+export type SpeakRequest = { text: string; label: string; el?: Element }
 
 /** Fire a strike from anywhere in the app: `strike(x, y)` in viewport coordinates. */
 export function strike(x: number, y: number) {
@@ -29,13 +29,13 @@ function sectionLabel(el: Element) {
 function readableFor(target: HTMLElement): SpeakRequest | null {
   const card = target.closest<HTMLElement>('[data-speak]')
   if (card?.dataset.speak) {
-    return { text: card.dataset.speak, label: card.dataset.speakLabel ?? sectionLabel(card) }
+    return { text: card.dataset.speak, label: card.dataset.speakLabel ?? sectionLabel(card), el: card }
   }
   const block = target.closest<HTMLElement>(READABLE)
   if (!block || !block.closest('main, footer')) return null
   const text = (block.innerText || block.textContent || '').replace(/\s+/g, ' ').trim()
   if (text.length < 2) return null
-  return { text, label: sectionLabel(block) }
+  return { text, label: sectionLabel(block), el: block }
 }
 
 /**
