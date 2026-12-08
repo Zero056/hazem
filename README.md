@@ -2,7 +2,7 @@
 
 **Live site:** https://zero056.github.io/hazem/ · **Arabic version:** https://zero056.github.io/hazem/?lang=ar
 
-This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer and Python backend engineer. Instead of a page you only read, it is a site that **introduces Hazem to you**, in English or Arabic, through **Zer0**, his electric side: a big "0" made of electricity with a lightning "Z" inside it and a bolt on top, that talks, reacts and shows you around.
+This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer and Python backend engineer. Instead of a page you only read, it is a site that **introduces Hazem to you**, in English or Arabic, through **Zer0**, his electric side: a blue "Z" and an orange "0" locked together, with lightning for hair, white gloves and sneakers, that talks, reacts and shows you around.
 
 ## What happens when you visit
 
@@ -36,7 +36,7 @@ No customer names, company names, user counts or financial results are claimed, 
 
 ## بالعربية — ماذا يفعل هذا الموقع؟
 
-هذا هو الموقع الشخصي لـ **حازم شرف**، مطوّر Frappe و ERPNext ومهندس Python للأنظمة الخلفية. الموقع لا يكتفي بعرض المعلومات، بل **يعرّفك على حازم بنفسه** من خلال **زيرو**، جانبه الكهربائي: صفر «0» كبير من الكهرباء بداخله حرف Z من البرق وفوقه صاعقة، يتكلّم ويتفاعل معك.
+هذا هو الموقع الشخصي لـ **حازم شرف**، مطوّر Frappe و ERPNext ومهندس Python للأنظمة الخلفية. الموقع لا يكتفي بعرض المعلومات، بل **يعرّفك على حازم بنفسه** من خلال **زيرو**، جانبه الكهربائي: حرف Z أزرق ورقم 0 برتقالي متشابكان، شعره من البرق ويلبس قفازات وحذاءً رياضيًا، يتكلّم ويتفاعل معك.
 
 - **زيرو يرحّب بك** وتطلب منك الضغط على «ابدأ».
 - **تختار اللغة:** العربية أو الإنجليزية، فيتحوّل الموقع بالكامل بما فيه اتجاه الصفحة والصوت.

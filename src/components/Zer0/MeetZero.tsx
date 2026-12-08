@@ -39,7 +39,7 @@ export default function MeetZero() {
                   onMouseEnter={() => (drive.current.mood = 'happy')}
                   onMouseLeave={() => (drive.current.mood = 'neutral')}
                 >
-                  <LightningFigure drive={drive} scale={1.15} />
+                  <LightningFigure drive={drive} scale={1} />
                 </div>
                 <ZeroMark className="mt-3 text-3xl" withArabic />
               </div>

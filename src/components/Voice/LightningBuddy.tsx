@@ -8,7 +8,7 @@ import LightningFigure, { newDrive, VIEW_H } from './LightningFigure'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
-const FIGURE_SCALE = 0.62
+const FIGURE_SCALE = 0.56
 
 type Props = {
   ready: boolean

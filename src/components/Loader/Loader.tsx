@@ -267,11 +267,11 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
         {/* The host: Zer0, Hazem's electric side, with a speech bubble */}
         <div className="mt-6 flex w-full flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-6">
           <div className="gate-in-drop flex flex-col items-center">
-            <LightningFigure drive={drive} scale={0.9} />
+            <LightningFigure drive={drive} scale={0.78} />
             <ZeroMark className="mt-4 text-2xl" withArabic />
             <p className="mt-2 max-w-[260px] text-center text-[12px] leading-snug text-muted">
-              A Z and a 0 in one stroke of lightning
-              <span className="mt-0.5 block font-['Cairo',sans-serif]" dir="rtl">حرف Z ورقم 0 بخط برق واحد</span>
+              A Z and a 0, locked together by lightning
+              <span className="mt-0.5 block font-['Cairo',sans-serif]" dir="rtl">حرف Z ورقم 0 يجمعهما البرق</span>
             </p>
           </div>
 

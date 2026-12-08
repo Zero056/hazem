@@ -1003,7 +1003,7 @@ export const ui = {
   },
   buddy: {
     hi: "Hi, I'm Zer0!",
-    invite: "Hazem's electric side: a Z and a 0 in one stroke of lightning. Click me and I'll show you around his work.",
+    invite: "Hazem's electric side: a Z and a 0 locked together by lightning. Click me and I'll show you around his work.",
     invite2: "Or click any text and I'll read it out loud.",
     pauseAria: "Pause Zer0",
     playAria: "Let Zer0 introduce Hazem",
@@ -1014,11 +1014,11 @@ export const ui = {
     title: ['This is', 'Zer0.'],
     body: [
       "Zer0 is Hazem's electric side, named after his nickname, Zero.",
-      'It is a Z and a 0 drawn in one stroke of lightning: the Z runs straight into the 0, and the 0 holds its face.',
-      'Its eyes are two zeros and its mouth is a Z. When it talks, the Z stretches with every word.',
+      'It is a blue Z and an orange 0 locked together: the Z cuts through the 0, and the top of the 0 is its head.',
+      'Its hair is lightning, it wears white gloves and sneakers, and electricity crackles around it all the time. Its mouth moves with every word it says.',
       'It reads the site out loud, shows how it feels, and follows you around. Click it any time.',
     ],
-    traits: ['Z + 0 in one stroke', 'Eyes: two zeros', 'Mouth: a Z', 'Speaks English and Arabic'],
+    traits: ['A Z and a 0, locked together', 'Lightning hair', 'Talks and lip-syncs', 'Speaks English and Arabic'],
     cta: 'Let Zer0 show you around',
   },
   gate: {
