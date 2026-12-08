@@ -269,10 +269,6 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
           <div className="gate-in-drop flex flex-col items-center">
             <LightningFigure drive={drive} scale={0.78} />
             <ZeroMark className="mt-4 text-2xl" withArabic />
-            <p className="mt-2 max-w-[260px] text-center text-[12px] leading-snug text-muted">
-              A Z and a 0, locked together by lightning
-              <span className="mt-0.5 block font-['Cairo',sans-serif]" dir="rtl">حرف Z ورقم 0 يجمعهما البرق</span>
-            </p>
           </div>
 
           <motion.div
