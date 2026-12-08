@@ -51,10 +51,19 @@ export default function Cursor() {
     }
 
     const over = (event: Event) => {
-      const target = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+      const el = event.target as HTMLElement | null
+      const target = el?.closest<HTMLElement>(
         'a, button, [role="button"], input, textarea, select, [data-cursor]',
       )
       if (!target) {
+        // Cards and text the lightning can read aloud.
+        const card = el?.closest('[data-speak]')
+        const text = !card && el?.closest('main p, main h1, main h2, main h3, main li, footer p')
+        if (card || text) {
+          const label = card ? 'Listen' : null
+          setState((s) => (s.hovering && s.label === label ? s : { ...s, hovering: true, label }))
+          return
+        }
         setState((s) => (s.hovering || s.label ? { ...s, hovering: false, label: null } : s))
         return
       }

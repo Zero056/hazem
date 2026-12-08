@@ -59,11 +59,33 @@ export function isSoundEnabled() {
   return enabled
 }
 
-export function setSoundEnabled(next: boolean) {
+let userMuted = false
+
+/**
+ * Turns sound on/off. Pass `byUser: true` from an explicit mute toggle so
+ * automatic opt-ins (like clicking the page) never override the visitor's choice.
+ */
+export function setSoundEnabled(next: boolean, opts: { byUser?: boolean } = {}) {
+  if (opts.byUser) userMuted = !next
   enabled = next
   if (next) audio()
   else stopHum()
   listeners.forEach((fn) => fn(enabled))
+}
+
+/**
+ * Called from inside a click/tap: switches sound on (and wakes the audio
+ * engine, which browsers only allow during a gesture) unless the visitor muted it.
+ */
+export function ensureSound() {
+  if (userMuted) return false
+  if (!enabled) setSoundEnabled(true)
+  else audio()
+  return true
+}
+
+export function isUserMuted() {
+  return userMuted
 }
 
 export function onSoundChange(fn: Listener) {
@@ -106,30 +128,84 @@ export function crackle(power = 0.6) {
   }
 }
 
-/** The sound of a bolt landing. */
+/** One sharp, broadband crack — the "snap" of the channel opening. */
+function crack(c: AudioContext, out: AudioNode, at: number, level: number, length: number) {
+  const src = noise(noiseBuffer, c)
+  const hp = c.createBiquadFilter()
+  hp.type = 'highpass'
+  hp.frequency.value = 900 + Math.random() * 600
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, at)
+  g.gain.exponentialRampToValueAtTime(level, at + 0.002)
+  g.gain.exponentialRampToValueAtTime(level * 0.25, at + length * 0.3)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  src.connect(hp).connect(g).connect(out)
+  src.start(at, Math.random())
+  src.stop(at + length + 0.02)
+}
+
+/**
+ * The sound of a lightning strike, timed to the visual bolt:
+ *  1. a sharp crack, plus a quick re-strike crack (real bolts flicker),
+ *  2. a crackling electric sizzle that fades with the bolt's glow,
+ *  3. a low thunder boom rolling out underneath.
+ * `power` 0–1 scales loudness and length.
+ */
 export function zap(power = 1) {
   if (!enabled) return
   const c = audio()
   if (!c || !master) return
-  const t = c.currentTime
+  const t = c.currentTime + 0.005
+  const p = Math.max(0.2, Math.min(1, power))
 
-  const osc = c.createOscillator()
-  osc.type = 'sawtooth'
-  osc.frequency.setValueAtTime(1400, t)
-  osc.frequency.exponentialRampToValueAtTime(60, t + 0.28)
+  // Slight random stereo position, so repeated strikes feel alive.
+  const pan = c.createStereoPanner ? c.createStereoPanner() : null
+  const out: AudioNode = pan ?? master
+  if (pan) {
+    pan.pan.value = (Math.random() - 0.5) * 0.6
+    pan.connect(master)
+  }
+
+  // 1. Crack + re-strike.
+  crack(c, out, t, 0.55 * p, 0.16)
+  crack(c, out, t + 0.05 + Math.random() * 0.05, 0.32 * p, 0.12)
+  if (Math.random() < 0.5) crack(c, out, t + 0.13 + Math.random() * 0.05, 0.18 * p, 0.1)
+
+  // 2. Sizzle: band-passed noise, chopped into irregular crackles.
+  const sizzle = noise(noiseBuffer, c)
+  const band = c.createBiquadFilter()
+  band.type = 'bandpass'
+  band.frequency.setValueAtTime(6000, t)
+  band.frequency.exponentialRampToValueAtTime(2500, t + 0.6)
+  band.Q.value = 0.8
+  const sg = c.createGain()
+  sg.gain.setValueAtTime(0.0001, t)
+  let at = t + 0.01
+  const end = t + 0.35 + 0.3 * p
+  while (at < end) {
+    const fade = 1 - (at - t) / (end - t)
+    sg.gain.setValueAtTime((0.04 + Math.random() * 0.14) * p * fade, at)
+    at += 0.012 + Math.random() * 0.03
+  }
+  sg.gain.setValueAtTime(0.0001, end)
+  sizzle.connect(band).connect(sg).connect(out)
+  sizzle.start(t, Math.random())
+  sizzle.stop(end + 0.05)
+
+  // 3. Thunder boom underneath.
+  const boom = noise(brownBuffer, c)
   const lp = c.createBiquadFilter()
   lp.type = 'lowpass'
-  lp.frequency.setValueAtTime(5000, t)
-  lp.frequency.exponentialRampToValueAtTime(300, t + 0.3)
-  const g = c.createGain()
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(0.18 * power, t + 0.005)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32)
-  osc.connect(lp).connect(g).connect(master)
-  osc.start(t)
-  osc.stop(t + 0.35)
-
-  crackle(Math.min(1, power))
+  lp.frequency.setValueAtTime(420, t)
+  lp.frequency.exponentialRampToValueAtTime(70, t + 1.6)
+  const bg = c.createGain()
+  bg.gain.setValueAtTime(0.0001, t)
+  bg.gain.exponentialRampToValueAtTime(0.55 * p, t + 0.04)
+  bg.gain.exponentialRampToValueAtTime(0.2 * p, t + 0.4)
+  bg.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 + p * 0.8)
+  boom.connect(lp).connect(bg).connect(master)
+  boom.start(t, Math.random())
+  boom.stop(t + 2.4)
 }
 
 /** A distant, rolling thunder. */

@@ -33,7 +33,10 @@ function Stack({ items }: { items: string[] }) {
 
 function Featured({ product }: { product: Product }) {
   return (
-    <article className="panel noise group relative overflow-hidden rounded-[26px] transition-colors duration-500 hover:border-accent/25">
+    <article
+      data-speak={`${product.title}. ${product.kind}, ${product.status.toLowerCase()}. ${product.description}`}
+      data-speak-label={product.title}
+      className="panel noise group relative overflow-hidden rounded-[26px] transition-colors duration-500 hover:border-accent/25">
       <div className="grid lg:grid-cols-[1.12fr_0.88fr]">
         <div className="relative order-1 min-h-[260px] border-b border-white/[0.07] sm:min-h-[320px] lg:order-1 lg:min-h-[430px] lg:border-b-0 lg:border-r">
           <ProjectVisual variant={product.visual} image={product.image} title={product.title} />
@@ -98,7 +101,11 @@ function Featured({ product }: { product: Product }) {
 
 function ProjectCard({ product }: { product: Product }) {
   return (
-    <article className="panel panel-hover group flex h-full flex-col overflow-hidden rounded-[22px]">
+    <article
+      data-speak={`${product.title}. ${product.kind}, ${product.status.toLowerCase()}. ${product.description}`}
+      data-speak-label={product.title}
+      className="panel panel-hover group flex h-full flex-col overflow-hidden rounded-[22px]"
+    >
       <div className="relative aspect-[16/9] overflow-hidden border-b border-white/[0.06]">
         <ProjectVisual variant={product.visual} image={product.image} title={product.title} />
         <div className="absolute right-3 top-3">

@@ -53,6 +53,8 @@ function SystemDetail({ system }: { system: EnterpriseSystem }) {
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.45, ease: EASE }}
       className="flex h-full flex-col p-5 sm:p-7 lg:p-8"
+      data-speak={`${system.title}. ${system.summary}`}
+      data-speak-label={system.shortTitle}
     >
       <div className="flex items-start justify-between gap-4">
         <div>

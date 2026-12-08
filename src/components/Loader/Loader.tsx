@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Zap } from 'lucide-react'
+import { setSoundEnabled, thunder, zap } from '../../lib/electricSound'
+import { unlockSpeech } from '../../lib/voice'
+import { startTour } from '../Voice/LightningNarrator'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -13,6 +16,8 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState(0)
   const [leaving, setLeaving] = useState(false)
   const [struck, setStruck] = useState(false)
+  const [charged, setCharged] = useState(false)
+  const withVoice = useRef(false)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const nameRef = useRef<HTMLHeadingElement | null>(null)
 
@@ -83,7 +88,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
         frame = requestAnimationFrame(tick)
       }
       if (p >= 1 && !timer) {
-        timer = window.setTimeout(() => setLeaving(true), 650)
+        timer = window.setTimeout(() => setCharged(true), 500)
       }
     }
 
@@ -100,14 +105,27 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
     }
   }, [onComplete])
 
+  // Runs inside the click, which is what lets browsers (incl. iOS) play sound and speech.
+  const powerOn = () => {
+    unlockSpeech()
+    setSoundEnabled(true)
+    zap(1)
+    thunder(0.7)
+    withVoice.current = true
+    setLeaving(true)
+  }
+
   return (
     <motion.div
+      data-no-speak
       className="fixed inset-0 z-[120] flex flex-col overflow-hidden bg-ink"
       initial={{ y: 0 }}
       animate={leaving ? { y: '-100%' } : { y: 0 }}
       transition={{ duration: 0.95, ease: EASE }}
       onAnimationComplete={() => {
-        if (leaving) onComplete()
+        if (!leaving) return
+        onComplete()
+        if (withVoice.current) window.setTimeout(startTour, 250)
       }}
       aria-label="Intro"
     >
@@ -159,6 +177,27 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
         >
           Frappe · ERPNext · Python
         </motion.p>
+
+        <motion.div
+          className="mt-10 flex flex-col items-center gap-3"
+          initial={{ opacity: 0, y: 14 }}
+          animate={charged ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+          transition={{ duration: 0.6, ease: EASE }}
+          style={{ pointerEvents: charged ? 'auto' : 'none' }}
+        >
+          <button
+            type="button"
+            onClick={powerOn}
+            className="btn btn-primary group text-[15px]"
+            tabIndex={charged ? 0 : -1}
+          >
+            <Zap size={16} className="fill-current transition-transform duration-300 group-hover:scale-125" />
+            Power on — hear my story
+          </button>
+          <p className="mono text-[10px] uppercase tracking-[0.2em] text-muted/70">
+            Best with sound · the lightning will introduce me
+          </p>
+        </motion.div>
       </div>
 
       <div className="relative h-px w-full bg-white/[0.07]">
@@ -182,7 +221,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
           onClick={() => setLeaving(true)}
           className="mono rounded-full border border-white/10 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-muted transition hover:border-accent/40 hover:text-paper"
         >
-          Skip intro
+          {charged ? 'Enter quietly' : 'Skip intro'}
         </button>
       </div>
     </motion.div>

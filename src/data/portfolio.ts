@@ -11,7 +11,7 @@ export const site = {
   title: 'Frappe & ERPNext Developer',
   secondaryTitle: 'Python Backend Engineer · Enterprise Application Developer',
   brandStatement:
-    'I wire complex business workflows into systems that run like current: fast, precise and always on. Click anywhere and feel the charge.',
+    'I wire complex business workflows into systems that run like current: fast, precise and always on. Click any word and the lightning will speak it.',
   positioning:
     'An ERPNext and Frappe developer with hands-on experience engineering real-world enterprise business systems, financial workflows, sales automation, operational applications, and custom business solutions.',
   heroHeadline: ['Engineering', 'Electric', 'Systems.'],
@@ -794,7 +794,19 @@ export const voiceTour = {
     {
       section: 'home',
       label: 'Hello',
-      text: `Hi, I'm ${site.name}, ${lowerFirst(site.positioning)}`,
+      text: `Hi, I'm ${site.name}, ${lowerFirst(site.positioning)} Let me show you my work.`,
+    },
+    {
+      section: 'projects',
+      label: 'My work',
+      text: `Here's what I'm building: ${listOf(products.map((p) => p.title))}. ${
+        products.find((p) => p.featured)?.title ?? products[0].title
+      } is ${lowerFirst((products.find((p) => p.featured) ?? products[0]).description)} Click any project and the lightning will tell you about it.`,
+    },
+    {
+      section: 'systems',
+      label: 'Systems',
+      text: `Enterprise systems I've built include ${listOf(enterpriseSystems.map((s) => s.shortTitle))}.`,
     },
     {
       section: 'about',
@@ -807,18 +819,6 @@ export const voiceTour = {
       text: skillGroups
         .map((group) => `${group.name}: ${listOf(group.items.map((item) => item.name))}.`)
         .join(' '),
-    },
-    {
-      section: 'systems',
-      label: 'Systems',
-      text: `Enterprise systems I've built include ${listOf(enterpriseSystems.map((s) => s.shortTitle))}.`,
-    },
-    {
-      section: 'projects',
-      label: 'Projects',
-      text: `${listOf(products.map((p) => p.title))}. ${
-        (products.find((p) => p.featured) ?? products[0]).description
-      }`,
     },
     {
       section: 'approach',
