@@ -30,7 +30,7 @@ This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer
 
 - **Enterprise systems** built on ERPNext: ZATCA e-invoicing for Saudi Arabia, e-invoice platform integration, Shopify and WordPress integrations, sales commissions, portfolio handover, payment reconciliation, and custom reporting.
 - **Beyond ERP:** products and tools built under the ZeroZoom brand.
-- **Products in progress:** Zero Touch (a modular Frappe application) and Logistics Intelligence (GPS, IoT and delivery operations in one platform), plus clearly labelled concepts.
+- **Apps I build** (all Frappe v15): Zero Touch (documents to ERPNext drafts, with OCR and review), Support Hub (customer support platform), Customer Portal (the customer side of Support Hub) and Business Radar (risk monitoring for ERPNext).
 - **Skills:** Python, Frappe Framework, ERPNext, JavaScript, MariaDB / SQL, REST APIs, Git, Linux and Bench.
 - **How he works:** understand → architect → engineer → integrate → deliver.
 - **How to reach him:** email, phone (Egypt and Saudi Arabia), GitHub and LinkedIn.
