@@ -3,7 +3,7 @@ import { isTalking, onPulse, type Mood } from '../../lib/narration'
 import { getVoiceLevel, isSpeaking, onSpokenWord } from '../../lib/voice'
 
 /**
- * Zer0 — Hazem's electric side.
+ * Zer0 — the portfolio's guide character.
  *
  * A chunky blue "Z" with an orange "0" interlocked through it: the Z's
  * diagonal passes in front of the 0, and the top of the 0 — Zer0's head —

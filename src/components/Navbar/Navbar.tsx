@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Github, Linkedin, Mail, Menu, X, Zap } from 'lucide-react'
+import { ArrowUpRight, Github, Linkedin, Mail, Menu, X } from 'lucide-react'
 import { site, ui } from '../../data/portfolio'
 import { useLang } from '../../i18n'
 import { scrollToSection, setScrollLocked } from '../../hooks/useLenis'
@@ -118,10 +118,13 @@ export default function Navbar({ ready }: { ready: boolean }) {
               className="group flex items-center gap-2.5 rounded-full px-2 py-1"
               aria-label={ui.nav.home}
             >
-              <span className="relative grid h-8 w-8 place-items-center rounded-full border border-accent/30 bg-accent/10">
-                <Zap size={15} className="electric-flicker fill-accent/40 text-gold" aria-hidden />
-                <span className="absolute inset-0 rounded-full bg-accent/20 opacity-0 blur-md transition group-hover:opacity-100" />
-              </span>
+              <img
+                src={`${import.meta.env.BASE_URL}logo-icon.png`}
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-lg"
+              />
               <span className="font-display text-[15px] font-medium tracking-tight text-paper">
                 {site.name}
                 <span className="ml-1.5 hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted lg:inline">

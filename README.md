@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="./public/logo-wordmark-dark.png" alt="ZeroZoom" height="64" />
+</p>
+
 # Hazem Sharaf — an interactive, talking portfolio
 
 **Live site:** https://zero056.github.io/hazem/ · **Arabic version:** https://zero056.github.io/hazem/?lang=ar
 
-This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer and Python backend engineer. Instead of a page you only read, it is a site that **introduces Hazem to you**, in English or Arabic, through **Zer0**, his electric side: a lightning-yellow "Z" and a golden "0" locked together, with lightning for hair, white gloves and sneakers, that talks, reacts and shows you around.
+This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer and Python backend engineer who also builds products and tools beyond ERP, under the **ZeroZoom** brand. Instead of a page you only read, it is a site that **introduces Hazem to you**, in English or Arabic, through **Zer0**, the site's guide character: a yellow "Z" and a golden "0" locked together that talks, reacts and shows you around.
 
 ## What happens when you visit
 
@@ -25,6 +29,7 @@ This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer
 ## What you will learn about Hazem
 
 - **Enterprise systems** built on ERPNext: ZATCA e-invoicing for Saudi Arabia, e-invoice platform integration, Shopify and WordPress integrations, sales commissions, portfolio handover, payment reconciliation, and custom reporting.
+- **Beyond ERP:** products and tools built under the ZeroZoom brand.
 - **Products in progress:** Zero Touch (a modular Frappe application) and Logistics Intelligence (GPS, IoT and delivery operations in one platform), plus clearly labelled concepts.
 - **Skills:** Python, Frappe Framework, ERPNext, JavaScript, MariaDB / SQL, REST APIs, Git, Linux and Bench.
 - **How he works:** understand → architect → engineer → integrate → deliver.
@@ -36,7 +41,7 @@ No customer names, company names, user counts or financial results are claimed, 
 
 ## بالعربية — ماذا يفعل هذا الموقع؟
 
-هذا هو الموقع الشخصي لـ **حازم شرف**، مطوّر Frappe و ERPNext ومهندس Python للأنظمة الخلفية. الموقع لا يكتفي بعرض المعلومات، بل **يعرّفك على حازم بنفسه** من خلال **زيرو**، جانبه الكهربائي: حرف Z أصفر كالبرق ورقم 0 ذهبي متشابكان، شعره من البرق ويلبس قفازات وحذاءً رياضيًا، يتكلّم ويتفاعل معك.
+هذا هو الموقع الشخصي لـ **حازم شرف**، مطوّر Frappe و ERPNext ومهندس Python للأنظمة الخلفية، ويبني أيضًا منتجات وأدوات تتجاوز أنظمة ERP تحت علامة **ZeroZoom**. الموقع لا يكتفي بعرض المعلومات، بل **يعرّفك على حازم بنفسه** من خلال **زيرو**، مرشد الموقع: حرف Z أصفر ورقم 0 ذهبي متشابكان، يتكلّم ويتفاعل معك.
 
 - **زيرو يرحّب بك** وتطلب منك الضغط على «ابدأ».
 - **تختار اللغة:** العربية أو الإنجليزية، فيتحوّل الموقع بالكامل بما فيه اتجاه الصفحة والصوت.
@@ -46,6 +51,10 @@ No customer names, company names, user counts or financial results are claimed, 
 - **الشخصية لها مشاعر:** تلوّح، تتعجّب، تفخر بالأعمال، تتحمّس للمشاريع، وتنام إن تركتها.
 
 ---
+
+## Brand
+
+Logos live in `public/`: `logo-icon.png` (app icon, also the favicon source), `logo-wordmark-dark.png` (for light backgrounds) and `logo-wordmark-light.png` (for dark backgrounds, used in the footer).
 
 ## For developers
 

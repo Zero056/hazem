@@ -58,6 +58,12 @@ export default function Footer() {
           </div>
         </div>
 
+        <img
+          src={`${import.meta.env.BASE_URL}logo-wordmark-light.png`}
+          alt="ZeroZoom"
+          className="mt-8 h-9 w-auto opacity-90"
+        />
+
         <div className="mt-8 flex flex-col gap-2 border-t border-white/[0.05] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="mono text-[10px] uppercase tracking-[0.12em] text-muted/60">
             © {new Date().getFullYear()} Hazem Sharaf — All rights reserved

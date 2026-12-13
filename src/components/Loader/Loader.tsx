@@ -53,7 +53,7 @@ function Typed({ text, delay = 0, className = '' }: { text: string; delay?: numb
 }
 
 /**
- * The welcome gate, hosted by Zer0, Hazem's electric side:
+ * The welcome gate, hosted by Zer0, the site's guide:
  *  1. it waves and says hi, with a Start button;
  *  2. the visitor picks English or العربية;
  *  3. they choose the narrated intro or exploring on their own.
@@ -203,9 +203,9 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   const bubble =
     step === 'hello' ? (
       <>
-        <Typed text="Hi! I'm Zer0, Hazem's electric side." delay={700} className="block text-[15px] text-paper sm:text-base" />
+        <Typed text="Hi! I'm Zer0, your guide to Hazem's portfolio." delay={700} className="block text-[15px] text-paper sm:text-base" />
         <Typed
-          text="أهلًا! أنا زيرو، الجانب الكهربائي من حازم."
+          text="أهلًا! أنا زيرو، مرشدك في موقع حازم."
           delay={1900}
           className="mt-1.5 block font-['Cairo',sans-serif] text-[15px] text-paper/80 sm:text-base"
         />
@@ -264,7 +264,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
           <span className="font-['Cairo',sans-serif]">حازم شرف</span>
         </p>
 
-        {/* The host: Zer0, Hazem's electric side, with a speech bubble */}
+        {/* The host: Zer0, the site's guide, with a speech bubble */}
         <div className="mt-6 flex w-full flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-6">
           <div className="gate-in-drop flex flex-col items-center">
             <LightningFigure drive={drive} scale={0.78} />

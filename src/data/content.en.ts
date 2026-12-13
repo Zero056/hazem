@@ -1003,7 +1003,7 @@ export const ui = {
   },
   buddy: {
     hi: "Hi, I'm Zer0!",
-    invite: "Hazem's electric side: a Z and a 0 locked together by lightning. Click me and I'll show you around his work.",
+    invite: "I'm the guide of Hazem's portfolio. He's an ERPNext developer who builds more than ERP. Click me and I'll show you around his work.",
     invite2: "Or click any text and I'll read it out loud.",
     pauseAria: "Pause Zer0",
     playAria: "Let Zer0 introduce Hazem",
@@ -1013,7 +1013,7 @@ export const ui = {
     label: 'Meet Zer0',
     title: ['This is', 'Zer0.'],
     body: [
-      "Zer0 is Hazem's electric side, named after his nickname, Zero.",
+      "Zer0 is the guide of this portfolio, named after Hazem's nickname, Zero.",
       'It is a lightning-yellow Z and a golden 0 locked together: the Z cuts through the 0, and the top of the 0 is its head.',
       'Its hair is lightning, it wears white gloves and sneakers, and electricity crackles around it all the time. Its mouth moves with every word it says.',
       'It reads the site out loud, shows how it feels, and follows you around. Click it any time.',
@@ -1024,7 +1024,7 @@ export const ui = {
   gate: {
     question: 'How would you like to meet me?',
     intro: 'Start the intro',
-    introSub: "Zer0, my electric side, tells you my story with voice and sound.",
+    introSub: "Zer0, the guide of this site, tells you my story with voice and sound.",
     explore: 'Explore on my own',
     exploreSub: "Scroll around. Click any text and Zer0 will read it to you.",
     back: 'Change language',
