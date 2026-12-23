@@ -29,13 +29,13 @@ This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer
 ## What you will learn about Hazem
 
 - **Enterprise systems** built on ERPNext: ZATCA e-invoicing for Saudi Arabia, e-invoice platform integration, Shopify and WordPress integrations, sales commissions, portfolio handover, payment reconciliation, and custom reporting.
-- **Beyond ERP:** products and tools built under the ZeroZoom brand.
-- **Apps I build** (all Frappe v15): Zero Touch (documents to ERPNext drafts, with OCR and review), Support Hub (customer support platform), Customer Portal (the customer side of Support Hub) and Business Radar (risk monitoring for ERPNext).
-- **Skills:** Python, Frappe Framework, ERPNext, JavaScript, MariaDB / SQL, REST APIs, Git, Linux and Bench.
+- **Frappe apps** (all Frappe v15): Zero Touch (documents to ERPNext drafts, with OCR and review), Support Hub (customer support platform), Customer Portal (the customer side of Support Hub) and Business Radar (risk monitoring for ERPNext).
+- **Mobile and web apps beyond ERP:** Ascend (personal growth system), TireHub (customer and driver apps on ERPNext), SpeakUp (speaking practice), PMP Path (exam study), CarCare (car maintenance), ClipForge (browser video editor), FreelancePilot and Freelance Log (freelance work), MyPlan (meals and shopping), Dolaby (personal stylist), Pocket Budget and Life Manager.
+- **Skills:** Python, Frappe Framework, ERPNext, JavaScript, TypeScript, React, Flutter, Capacitor, MariaDB / SQL, REST APIs, Git, Linux and Bench.
 - **How he works:** understand → architect → engineer → integrate → deliver.
 - **How to reach him:** email, phone (Egypt and Saudi Arabia), GitHub and LinkedIn.
 
-No customer names, company names, user counts or financial results are claimed, and product concepts are shown with their real status.
+No customer names, company names, user counts or financial results are claimed, and every project is shown with its real status. App screenshots use sample data.
 
 ---
 
@@ -76,6 +76,8 @@ All text lives in two files. Components never hard-code copy:
 | --- | --- |
 | `src/data/content.en.ts` | English: profile, systems, projects, skills, intro story, voice tour, interface text |
 | `src/data/content.ar.ts` | Arabic: the same structure, one-to-one |
+
+To add a project, follow the template above `products` in `content.en.ts`, add the same entry in `content.ar.ts`, and put its screenshot in `public/projects/`.
 
 What the character says is built from this content. Edit a description and the voice says the new version.
 

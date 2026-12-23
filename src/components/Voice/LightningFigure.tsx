@@ -5,11 +5,11 @@ import { getVoiceLevel, isSpeaking, onSpokenWord } from '../../lib/voice'
 /**
  * Zer0 — the portfolio's guide character.
  *
- * A chunky blue "Z" with an orange "0" interlocked through it: the Z's
- * diagonal passes in front of the 0, and the top of the 0 — Zer0's head —
- * sits in front of the Z. Big cartoon eyes, a wide talking smile, a blue hair
- * tuft, thin arms with white gloves, little legs in sneakers, and yellow
- * electricity crackling around it all the time.
+ * A chunky yellow "Z" with a golden "0" interlocked through it: the Z's
+ * diagonal crosses the 0's belly like a sash, and the top of the 0 — Zer0's
+ * head — sits in front of the Z. Glossy, softly lit shapes, big bright eyes,
+ * a crest of lightning hair, bendy arms with white gloves, high-top sneakers,
+ * and electricity crackling around it all the time.
  *
  * Everything is drawn as vector shapes and animated in one rAF loop:
  *  - lip-sync (follows a recorded voice's real sound, or each spoken word);
@@ -25,62 +25,57 @@ const rad = (deg: number) => (deg * Math.PI) / 180
 export const VIEW_W = 240
 export const VIEW_H = 300
 
-const INK = '#0B1E3A'
-const Z_BLUE = '#FFD93B'
-const Z_LIGHT = '#FFF3A6'
-const Z_DEEP = '#C98F00'
-const O_ORANGE = '#FFB21F'
-const O_LIGHT = '#FFD77A'
-const O_DEEP = '#D98200'
-const LIMB = '#FFC82E'
+const INK = '#2B1503'
+const EDGE = '#7A3E00'
 const SPARK = '#C9F6FF'
 
 /* ---- the Z (a chunky letter) ---- */
 const Z_POINTS: [number, number][] = [
-  [38, 34],
-  [206, 34],
-  [206, 72],
-  [92, 212],
-  [206, 212],
-  [206, 250],
-  [34, 250],
-  [34, 212],
-  [148, 72],
-  [38, 72],
+  [32, 44],
+  [208, 44],
+  [208, 80],
+  [76, 212],
+  [208, 212],
+  [208, 248],
+  [32, 248],
+  [32, 212],
+  [164, 80],
+  [32, 80],
 ]
 const Z_DIAGONAL: [number, number][] = [
-  [148, 72],
-  [206, 72],
-  [92, 212],
-  [34, 212],
+  [164, 80],
+  [208, 80],
+  [76, 212],
+  [32, 212],
 ]
 
 /* ---- the 0 (thick on top, where the face is) ---- */
-const O_OUT = { x: 122, y: 150, rx: 66, ry: 96 }
-const O_IN = { x: 122, y: 174, rx: 30, ry: 50 }
-const HEAD_CLIP_Y = 128 // above this line the 0 (the head) is in front of the Z
+const O_OUT = { x: 122, y: 148, rx: 71, ry: 99 }
+const O_IN = { x: 122, y: 190, rx: 27, ry: 34 }
+/** Everything above this curve (the head, down to the chin) is in front of the Z. */
+const HEAD_CLIP = 'M0 0 H240 V128 Q196 146 122 148 Q48 146 0 128 Z'
 
 /* ---- face ---- */
-const EYE_L = { x: 100, y: 90 }
-const EYE_R = { x: 144, y: 90 }
-const BROW_Y = 65
-const MOUTH = { x: 122, y: 114 }
+const EYE_L = { x: 97, y: 94 }
+const EYE_R = { x: 147, y: 94 }
+const BROW_Y = 66
+const MOUTH = { x: 122, y: 121 }
 
 /* ---- limbs ---- */
-const SHOULDER_L = { x: 60, y: 156 }
-const SHOULDER_R = { x: 186, y: 146 }
-const UPPER = 30
-const FORE = 28
-const HIP_L = { x: 102, y: 250 }
-const HIP_R = { x: 146, y: 250 }
-const THIGH = 16
-const SHIN = 16
+const SHOULDER_L = { x: 56, y: 160 }
+const SHOULDER_R = { x: 188, y: 160 }
+const UPPER = 32
+const FORE = 30
+const HIP_L = { x: 98, y: 246 }
+const HIP_R = { x: 146, y: 246 }
+const THIGH = 15
+const SHIN = 15
 
 /* Points around the silhouette where electricity crackles. */
 const CRACKLE_AT: [number, number][] = [
-  [38, 34],
-  [206, 34],
-  [206, 250],
+  [32, 44],
+  [208, 44],
+  [208, 248],
   [34, 250],
   [56, 150],
   [188, 140],
@@ -113,12 +108,13 @@ function jaggedLine(ax: number, ay: number, bx: number, by: number, steps: numbe
   return `M${pts.join(' L')}`
 }
 
+/** A bendy limb: the elbow or knee is the control point of a smooth curve. */
 function limb(origin: { x: number; y: number }, first: number, second: number, a: number, b: number) {
   const ex = origin.x + first * Math.cos(rad(a))
   const ey = origin.y + first * Math.sin(rad(a))
   const hx = ex + second * Math.cos(rad(b))
   const hy = ey + second * Math.sin(rad(b))
-  return { d: `M${origin.x} ${origin.y} L${ex.toFixed(1)} ${ey.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy }
+  return { d: `M${origin.x} ${origin.y} Q${ex.toFixed(1)} ${ey.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy }
 }
 
 type EyeKind = 'open' | 'wide' | 'happy' | 'heart' | 'closed' | 'star'
@@ -239,96 +235,130 @@ function star(cx: number, cy: number, r: number) {
   return pts.join(' ')
 }
 
-/** Big cartoon eyes: white, blue iris, pupil and glints. */
+/** Big glossy eyes: a shaded white, an electric-blue iris, pupil and glints. */
 function Eye({
   kind,
   cx,
   cy,
+  uid,
   eyeRef,
   pupilRef,
 }: {
   kind: EyeKind
   cx: number
   cy: number
+  uid: string
   eyeRef: React.Ref<SVGGElement>
   pupilRef: React.Ref<SVGGElement>
 }) {
+  const origin = { transformOrigin: `${cx}px ${cy}px` }
   if (kind === 'happy')
-    return <path d={`M${cx - 13} ${cy + 5} Q${cx} ${cy - 13} ${cx + 13} ${cy + 5}`} stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none" />
+    return <path d={`M${cx - 15} ${cy + 6} Q${cx} ${cy - 17} ${cx + 15} ${cy + 6}`} stroke={INK} strokeWidth="6" strokeLinecap="round" fill="none" />
   if (kind === 'closed')
-    return <path d={`M${cx - 13} ${cy + 2} Q${cx} ${cy + 11} ${cx + 13} ${cy + 2}`} stroke={INK} strokeWidth="4.6" strokeLinecap="round" fill="none" />
+    return <path d={`M${cx - 15} ${cy + 2} Q${cx} ${cy + 13} ${cx + 15} ${cy + 2}`} stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none" />
   if (kind === 'heart')
     return (
-      <path
-        className="buddy-heart"
-        d={`M${cx} ${cy + 14} C${cx - 22} ${cy - 1} ${cx - 13} ${cy - 20} ${cx} ${cy - 8} C${cx + 13} ${cy - 20} ${cx + 22} ${cy - 1} ${cx} ${cy + 14} Z`}
-        fill="#FF4F93"
-        stroke={INK}
-        strokeWidth="3"
-        strokeLinejoin="round"
-        style={{ transformOrigin: `${cx}px ${cy}px` }}
-      />
+      <g className="buddy-heart" style={origin}>
+        <path
+          d={`M${cx} ${cy + 17} C${cx - 27} ${cy - 1} ${cx - 16} ${cy - 24} ${cx} ${cy - 9} C${cx + 16} ${cy - 24} ${cx + 27} ${cy - 1} ${cx} ${cy + 17} Z`}
+          fill="#FF3D86"
+          stroke="#8E0F45"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <ellipse cx={cx - 8} cy={cy - 6} rx="4.4" ry="3" fill="#FFFFFF" opacity="0.85" transform={`rotate(-35 ${cx - 8} ${cy - 6})`} />
+      </g>
     )
   if (kind === 'star')
     return (
-      <polygon
-        className="buddy-star"
-        points={star(cx, cy, 17)}
-        fill={SPARK}
-        stroke={INK}
-        strokeWidth="3"
-        strokeLinejoin="round"
-        style={{ transformOrigin: `${cx}px ${cy}px` }}
-      />
+      <polygon className="buddy-star" points={star(cx, cy, 20)} fill="#F4FDFF" stroke="#0E7FC0" strokeWidth="3" strokeLinejoin="round" style={origin} />
     )
   const wide = kind === 'wide'
+  const rx = wide ? 20 : 18.5
+  const ry = wide ? 25 : 22.5
   return (
     <g ref={eyeRef}>
-      <ellipse cx={cx} cy={cy} rx={wide ? 17 : 15} ry={wide ? 21 : 19} fill="#FFFFFF" stroke={INK} strokeWidth="3.6" />
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#eye-${uid})`} stroke={INK} strokeWidth="3" />
       <g ref={pupilRef}>
-        <circle cx={cx} cy={cy + 2} r={wide ? 7.5 : 9} fill="#1E9BE0" stroke={INK} strokeWidth="1.5" />
-        <circle cx={cx} cy={cy + 2} r={wide ? 4 : 5} fill={INK} />
-        <circle cx={cx + 3} cy={cy - 2} r="2.6" fill="#FFFFFF" />
-        <circle cx={cx - 2.5} cy={cy + 5} r="1.2" fill="#FFFFFF" />
+        <circle cx={cx} cy={cy + 1} r={wide ? 10 : 12.5} fill={`url(#iris-${uid})`} stroke="#07395F" strokeWidth="1.6" />
+        <circle cx={cx} cy={cy + 1} r={wide ? 5 : 6.8} fill="#04121F" />
+        <circle cx={cx + 4.4} cy={cy - 4.6} r="4.1" fill="#FFFFFF" />
+        <circle cx={cx - 4.4} cy={cy + 6} r="1.9" fill="#FFFFFF" opacity="0.9" />
       </g>
     </g>
   )
 }
 
-/** A white cartoon glove, drawn around (0,0) pointing right; rotated by the arm. */
-function Glove({ thumbsUp, gRef }: { thumbsUp?: boolean; gRef: React.Ref<SVGGElement> }) {
+type Hand = 'relaxed' | 'open' | 'thumb' | 'point'
+
+/** Fingers and thumb as [x1, y1, x2, y2] capsules around a round palm. */
+const HANDS: Record<Hand, [number, number, number, number][]> = {
+  relaxed: [
+    [6, -5, 14, -4],
+    [8, 0, 16, 1.5],
+    [6, 5, 13, 6.5],
+    [0, -6, 6, -11],
+  ],
+  open: [
+    [6, -5, 18, -11],
+    [8, 0, 22, 0],
+    [6, 5, 18, 11],
+    [-1, -6, 3, -18],
+  ],
+  thumb: [
+    [4, -4, 15, -4],
+    [4, 1.5, 16, 1.5],
+    [4, 7, 14, 7],
+  ],
+  point: [
+    [6, -4, 25, -4],
+    [7, 1, 12, 2],
+    [6, 6, 11, 7],
+    [0, -6, 5, -12],
+  ],
+}
+
+/** A plump white glove, drawn around (0,0) pointing right; rotated by the arm. */
+function Glove({ hand, gRef }: { hand: Hand; gRef: React.Ref<SVGGElement> }) {
+  const fingers = HANDS[hand].map(([a, b, c, d]) => `M${a} ${b} L${c} ${d}`).join(' ')
   return (
     <g ref={gRef}>
-      {/* cuff */}
-      <rect x="-14" y="-7" width="8" height="14" rx="3" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-      {/* palm & fingers */}
-      <path
-        d="M-7 -9 Q2 -13 10 -9 Q16 -7 15 -2 Q17 2 13 4 Q15 8 10 9 Q4 13 -7 9 Z"
-        fill="#FFFFFF"
-        stroke={INK}
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <path d="M8 -4 L12 -3 M8 2 L12 3" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
-      {/* thumb */}
-      {thumbsUp ? (
-        <path d="M0 -9 Q-1 -20 5 -21 Q9 -21 8 -10" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-      ) : (
-        <path d="M-2 -9 Q2 -16 8 -12" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-      )}
+      <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d={fingers} stroke={INK} strokeWidth="11.5" />
+        <circle cx="3" cy="0" r="11.6" fill={INK} />
+        <path d={fingers} stroke="#FFFFFF" strokeWidth="7" />
+        <circle cx="3" cy="0" r="9.4" fill="#FFFFFF" />
+        <path d="M-3 7 Q4 11.5 10 6" stroke="#B9CFE4" strokeWidth="2.4" />
+        {hand === 'thumb' ? (
+          <>
+            {/* a stubby thumb up, over a closed fist with its finger lines */}
+            <path d="M0 -5 Q-1 -11 3 -16" stroke={INK} strokeWidth="13.5" />
+            <path d="M0 -5 Q-1 -11 3 -16" stroke="#FFFFFF" strokeWidth="9" />
+            <path d="M8 -1.2 H17 M8 4.4 H17" stroke={INK} strokeWidth="1.8" />
+          </>
+        ) : null}
+        {/* cuff */}
+        <path d="M-9 -7 L-9 7" stroke={INK} strokeWidth="10" />
+        <path d="M-9 -7 L-9 7" stroke="#3BC9FF" strokeWidth="5.6" />
+        <path d="M-9 -7 L-9 -2" stroke="#D8F6FF" strokeWidth="2.4" />
+      </g>
     </g>
   )
 }
 
-/** A sneaker, drawn around (0,0); mirrored for the left foot. */
-function Sneaker({ sRef, flip }: { sRef: React.Ref<SVGGElement>; flip?: boolean }) {
+/** A chunky high-top sneaker, drawn around the ankle (0,0); mirrored for the left foot. */
+function Sneaker({ sRef, flip, uid }: { sRef: React.Ref<SVGGElement>; flip?: boolean; uid: string }) {
   return (
     <g ref={sRef}>
-      <g transform={flip ? 'scale(-1 1)' : undefined}>
-        <path d="M-10 -8 Q-8 -14 0 -13 L6 -12 Q18 -8 20 0 L20 3 L-12 3 Q-14 -2 -10 -8 Z" fill="#3BC9FF" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M-6 -12 L4 -12 L2 -6 L-6 -6 Z" fill={O_ORANGE} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
-        <path d="M-13 3 L21 3 Q22 8 16 8 L-10 8 Q-15 8 -13 3 Z" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M2 -9 L10 -5 M4 -12 L12 -8" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
+      <g transform={flip ? 'scale(-1 1)' : undefined} strokeLinejoin="round" strokeLinecap="round">
+        <path d="M-12 -13 Q-1 -17 9 -13 L11 -6 Q26 -5 28 6 L28 8 L-14 8 Z" fill={`url(#shoe-${uid})`} stroke={INK} strokeWidth="2.8" />
+        <path d="M28 6 Q27 -3 17 -5 Q15 2 18 7 Z" fill="#F2FBFF" />
+        <path d="M-10 -9 Q0 -12.5 9 -9" stroke="#D8F6FF" strokeWidth="2.6" fill="none" />
+        <path d="M-15 7 L29 7 Q31 14 24 14 L-11 14 Q-17 14 -15 7 Z" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+        <path d="M-10 11 L24 11" stroke="#FFC21F" strokeWidth="2.2" />
+        <path d="M5 -8 L12 -3 M9 -10 L16 -5" stroke="#FFFFFF" strokeWidth="2.2" />
+        {/* a small bolt on the side */}
+        <path d="M-1 -7 L-6 1 L-2 1 L-4 6 L3 -2 L-1 -2 Z" fill="#FFE15A" stroke={INK} strokeWidth="1.2" />
       </g>
     </g>
   )
@@ -363,6 +393,10 @@ export default function LightningFigure({
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const bodyRef = useRef<SVGGElement | null>(null)
   const headRef = useRef<SVGGElement | null>(null)
+  const faceRef = useRef<SVGGElement | null>(null)
+  const coreRef = useRef<SVGGElement | null>(null)
+  const glowRef = useRef<HTMLDivElement | null>(null)
+  const shadowRef = useRef<SVGEllipseElement | null>(null)
   const hairRef = useRef<SVGGElement | null>(null)
   const mouthRef = useRef<SVGPathElement | null>(null)
   const mouthClipRef = useRef<SVGPathElement | null>(null)
@@ -391,6 +425,7 @@ export default function LightningFigure({
   const energy = useRef(0)
   const word = useRef<{ at: number; ms: number; shapes: string[] } | null>(null)
   const [mood, setMood] = useState<Mood>(drive.current.mood)
+  const [pointingHand, setPointingHand] = useState<-1 | 0 | 1>(0)
   const [emotes, setEmotes] = useState<{ id: number; char: string; x: number }[]>([])
 
   useEffect(() => onPulse((amount) => (energy.current = Math.min(1, energy.current + amount))), [])
@@ -434,7 +469,11 @@ export default function LightningFigure({
       lookX: 0,
       lookY: 0,
       blinkAt: performance.now() + 2000,
-      blinkUntil: 0,
+      blinkStart: -1000,
+      glanceAt: performance.now() + 3000,
+      glanceX: 0,
+      glanceY: 0,
+      shownPoint: 0 as -1 | 0 | 1,
       brow: [0, 0, 0, 0],
       arms: [20, 20, 20, 20],
       shownMood: drive.current.mood,
@@ -503,6 +542,12 @@ export default function LightningFigure({
         default:
           hop = Math.sin(t * 1.6) * 3
       }
+      // Breathing, plus a little stretch along with fast flight.
+      if (r) {
+        const stretch = Math.sin(t * 1.9) * 0.012 + Math.min(0.05, d.speed * 0.003)
+        sy += stretch
+        sx -= stretch
+      }
       if (talking) {
         rot += Math.sin(t * 4.5) * 1.5
         hop -= st.open * 2
@@ -515,17 +560,25 @@ export default function LightningFigure({
         `translate(120 290) translate(0 ${(hop * r).toFixed(2)}) rotate(${(rot * r).toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-120 -290)`,
       )
       const headTilt = (talking ? Math.sin(t * 3.2) * (2 + e * 3) : 0) + st.lookX * 0.8 + (m === 'curious' ? -6 : 0)
-      headRef.current?.setAttribute('transform', `rotate(${(headTilt * r).toFixed(2)} 122 128)`)
+      headRef.current?.setAttribute('transform', `rotate(${(headTilt * r).toFixed(2)} 122 140)`)
+      // The face slides over the round head as it looks around, so the head seems to turn.
+      faceRef.current?.setAttribute('transform', `translate(${(st.lookX * 0.9).toFixed(2)} ${(st.lookY * 0.6).toFixed(2)})`)
+      shadowRef.current?.setAttribute('rx', Math.max(40, 70 + hop * r * 1.6).toFixed(1))
 
       /* --- hair tuft sways --- */
       const tuft = (Math.sin(t * 2.6) * 6 - clamp(d.vx, -12, 12) * 1.2 + (m === 'surprised' ? -10 : 0) + (m === 'sleepy' ? 18 : 0)) * (r || 0.2)
-      hairRef.current?.setAttribute('transform', `rotate(${tuft.toFixed(2)} 122 58)`)
+      hairRef.current?.setAttribute('transform', `rotate(${tuft.toFixed(2)} 122 56)`)
 
       /* --- arms and gloves --- */
       let pose = look.pose
       if (talking) {
         if (d.pointing) pose = 'point'
         else if (pose !== 'heart' && pose !== 'cheer' && pose !== 'thumbs') pose = 'talk'
+      }
+      const hand = pose === 'point' ? (d.pointDir < 0 ? -1 : 1) : 0
+      if (hand !== st.shownPoint) {
+        st.shownPoint = hand
+        setPointingHand(hand)
       }
       const want = armPose(pose, t, e, d.pointDir)
       for (let i = 0; i < 4; i += 1) st.arms[i] += (want[i] - st.arms[i]) * 0.14
@@ -584,7 +637,9 @@ export default function LightningFigure({
       })
 
       const wrap = wrapRef.current
-      if (wrap) wrap.style.filter = `drop-shadow(0 0 ${8 + e * 16}px rgba(255,214,59,${0.35 + e * 0.4}))`
+      // The lightning core in the 0 pulses, and burns brighter with the voice.
+      coreRef.current?.setAttribute('opacity', (m === 'sleepy' ? 0.35 : clamp(0.72 + 0.14 * Math.sin(t * 3) * r + e * 0.3, 0, 1)).toFixed(2))
+      if (glowRef.current) glowRef.current.style.opacity = (0.55 + e * 0.45).toFixed(2)
 
       /* --- lip-sync --- */
       let openTo = 0
@@ -616,7 +671,7 @@ export default function LightningFigure({
         if (talking && st.open > 0.06) {
           const dm = talkMouth(st.open, st.width)
           mouth.setAttribute('d', dm)
-          mouth.setAttribute('fill', '#5A1020')
+          mouth.setAttribute('fill', '#6B0F24')
           mouthClipRef.current?.setAttribute('d', dm)
           insideRef.current?.setAttribute('opacity', st.open > 0.25 ? '1' : '0')
           tongueRef.current?.setAttribute('cy', (MOUTH.y + 6 + st.open * 13).toFixed(1))
@@ -624,7 +679,7 @@ export default function LightningFigure({
         } else {
           const rest = restMouth(look.mouth)
           mouth.setAttribute('d', rest.d)
-          mouth.setAttribute('fill', rest.filled ? '#5A1020' : 'none')
+          mouth.setAttribute('fill', rest.filled ? '#6B0F24' : 'none')
           mouthClipRef.current?.setAttribute('d', rest.filled ? rest.d : 'M0 0Z')
           insideRef.current?.setAttribute('opacity', rest.filled ? '1' : '0')
           tongueRef.current?.setAttribute('cy', String(MOUTH.y + 14))
@@ -635,6 +690,17 @@ export default function LightningFigure({
       /* --- eyes follow the pointer (or what's being presented) and blink --- */
       let lx = d.pointing ? d.pointDir * 4 : 0
       let ly = m === 'curious' ? -4 : 0
+      if (r && now > st.glanceAt) {
+        // Small natural glances, so the eyes are never frozen.
+        st.glanceAt = now + 900 + Math.random() * 2600
+        const rest = Math.random() < 0.45
+        st.glanceX = rest ? 0 : (Math.random() - 0.5) * 6
+        st.glanceY = rest ? 0 : (Math.random() - 0.5) * 3
+      }
+      if (pointer.x < 0 && !d.pointing) {
+        lx += st.glanceX
+        ly += st.glanceY
+      }
       if (pointer.x >= 0 && wrap && !d.pointing) {
         const rect = wrap.getBoundingClientRect()
         const dx = pointer.x - (rect.left + rect.width * 0.5)
@@ -651,10 +717,12 @@ export default function LightningFigure({
       pupilR.current?.setAttribute('transform', pupil)
 
       if (now > st.blinkAt) {
-        st.blinkUntil = now + 130
-        st.blinkAt = now + 2000 + Math.random() * 3500
+        st.blinkStart = now
+        // Now and then, a quick double blink.
+        st.blinkAt = now + (Math.random() < 0.18 ? 260 : 2000 + Math.random() * 3500)
       }
-      const lid = now < st.blinkUntil ? 0.1 : 1
+      const blink = clamp((now - st.blinkStart) / 190, 0, 1)
+      const lid = (1 - 0.94 * Math.sin(blink * Math.PI)).toFixed(3)
       eyeL.current?.setAttribute('transform', `translate(${EYE_L.x} ${EYE_L.y}) scale(1 ${lid}) translate(${-EYE_L.x} ${-EYE_L.y})`)
       eyeR.current?.setAttribute('transform', `translate(${EYE_R.x} ${EYE_R.y}) scale(1 ${lid}) translate(${-EYE_R.x} ${-EYE_R.y})`)
 
@@ -684,11 +752,24 @@ export default function LightningFigure({
 
   const look = LOOKS[mood]
   const id = (name: string) => `${name}-${uid}`
-  const limbInk = { fill: 'none', stroke: INK, strokeWidth: 12, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  const limbFill = { fill: 'none', stroke: LIMB, strokeWidth: 7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  const limbInk = { fill: 'none', stroke: INK, strokeWidth: 16, strokeLinecap: 'round' as const }
+  const limbFill = { fill: 'none', stroke: '#FFB81C', strokeWidth: 11, strokeLinecap: 'round' as const }
+  const handL: Hand = pointingHand === -1 ? 'point' : look.pose === 'cheer' || look.pose === 'surprised' ? 'open' : 'relaxed'
+  const handR: Hand =
+    pointingHand === 1 ? 'point' : look.pose === 'thumbs' ? 'thumb' : ['cheer', 'surprised', 'wave'].includes(look.pose) ? 'open' : 'relaxed'
 
   return (
     <div ref={wrapRef} className={`relative ${className}`} style={{ width: VIEW_W * scale, height: VIEW_H * scale }}>
+      {/* Warm aura: a plain gradient, much cheaper than a filter on a moving drawing */}
+      <div
+        ref={glowRef}
+        aria-hidden
+        className="pointer-events-none absolute -inset-[22%]"
+        style={{
+          background:
+            'radial-gradient(closest-side, rgba(255,196,46,0.42), rgba(255,170,30,0.16) 55%, rgba(59,201,255,0.07) 75%, transparent)',
+        }}
+      />
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {emotes.map((item) => (
           <span
@@ -701,28 +782,71 @@ export default function LightningFigure({
         ))}
       </div>
 
-      <svg width={VIEW_W * scale} height={VIEW_H * scale} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} aria-hidden overflow="visible">
+      <svg className="relative block" width={VIEW_W * scale} height={VIEW_H * scale} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} aria-hidden overflow="visible">
         <defs>
           <clipPath id={id('mouth')}>
             <path ref={mouthClipRef} d="M0 0Z" />
           </clipPath>
           <clipPath id={id('head')}>
-            <rect x="0" y="0" width={VIEW_W} height={HEAD_CLIP_Y} />
+            <path d={HEAD_CLIP} />
           </clipPath>
-          <linearGradient id={id('z')} x1="0" y1="0" x2="0.4" y2="1">
-            <stop offset="0%" stopColor={Z_LIGHT} />
-            <stop offset="55%" stopColor={Z_BLUE} />
-            <stop offset="100%" stopColor="#F2B705" />
+          <clipPath id={id('sash')}>
+            <path d={poly(Z_DIAGONAL)} />
+          </clipPath>
+          <linearGradient id={id('z')} gradientUnits="userSpaceOnUse" x1="60" y1="40" x2="170" y2="252">
+            <stop offset="0%" stopColor="#FFF6B8" />
+            <stop offset="38%" stopColor="#FFE04A" />
+            <stop offset="100%" stopColor="#FFBE0B" />
           </linearGradient>
-          <linearGradient id={id('o')} x1="0.2" y1="0" x2="0.6" y2="1">
-            <stop offset="0%" stopColor={O_LIGHT} />
-            <stop offset="55%" stopColor={O_ORANGE} />
-            <stop offset="100%" stopColor={O_DEEP} />
+          <linearGradient id={id('zside')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#D08A00" />
+            <stop offset="100%" stopColor="#8A4A00" />
+          </linearGradient>
+          <radialGradient id={id('o')} gradientUnits="userSpaceOnUse" cx="96" cy="84" r="172">
+            <stop offset="0%" stopColor="#FFE9A3" />
+            <stop offset="30%" stopColor="#FFC53A" />
+            <stop offset="66%" stopColor="#FF9E12" />
+            <stop offset="100%" stopColor="#C95C00" />
+          </radialGradient>
+          <linearGradient id={id('rim')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#8BE9FF" stopOpacity="0" />
+            <stop offset="45%" stopColor="#A8F0FF" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#8BE9FF" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={id('gloss')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={id('hair')} x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="50%" stopColor="#A9EEFF" />
+            <stop offset="100%" stopColor="#2BB4F5" />
+          </linearGradient>
+          <radialGradient id={id('core')}>
+            <stop offset="0%" stopColor="#8BE9FF" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#1E9BE8" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={id('blush')}>
+            <stop offset="0%" stopColor="#FF5A3C" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#FF5A3C" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id={id('eye')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#C6D9EC" />
+            <stop offset="32%" stopColor="#FFFFFF" />
+          </linearGradient>
+          <radialGradient id={id('iris')} cx="0.5" cy="0.78" r="0.75">
+            <stop offset="0%" stopColor="#7DEBFF" />
+            <stop offset="55%" stopColor="#1E9BE8" />
+            <stop offset="100%" stopColor="#0A4C8C" />
+          </radialGradient>
+          <linearGradient id={id('shoe')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#5FD8FF" />
+            <stop offset="100%" stopColor="#1583D6" />
           </linearGradient>
         </defs>
 
-        {/* Ground shadow */}
-        <ellipse cx="124" cy="294" rx="70" ry="7" fill="#000000" opacity="0.28" />
+        {/* Ground shadow: shrinks as Zer0 jumps */}
+        <ellipse ref={shadowRef} cx="122" cy="296" rx="70" ry="6" fill="#000000" opacity="0.32" />
 
         {/* Sparkles around */}
         {Array.from({ length: 5 }, (_, i) => (
@@ -731,7 +855,7 @@ export default function LightningFigure({
             ref={(el) => {
               sparkles.current[i] = el
             }}
-            d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z"
+            d="M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z"
             fill={SPARK}
             opacity="0"
           />
@@ -743,86 +867,84 @@ export default function LightningFigure({
           <path ref={legRInk} {...limbInk} />
           <path ref={legL} {...limbFill} />
           <path ref={legR} {...limbFill} />
-          <Sneaker sRef={shoeL} flip />
-          <Sneaker sRef={shoeR} />
+          <Sneaker sRef={shoeL} uid={uid} flip />
+          <Sneaker sRef={shoeR} uid={uid} />
 
-          {/* Arms (behind the body) */}
+          {/* The Z, with a 3D side */}
+          <path d={poly(Z_POINTS)} fill={`url(#${id('zside')})`} stroke={INK} strokeWidth="7" strokeLinejoin="round" transform="translate(6 7)" />
+          <path d={poly(Z_POINTS)} fill={`url(#${id('z')})`} stroke={INK} strokeWidth="7" strokeLinejoin="round" />
+          <path d={poly(Z_POINTS)} fill={`url(#${id('z')})`} stroke={`url(#${id('z')})`} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M39 51 H198 M39 219 H70" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.75" />
+
+          {/* The 0, interlocked: behind the Z's diagonal... */}
+          <path d={ellipsePath({ ...O_IN, rx: O_IN.rx + 1, ry: O_IN.ry + 1 })} fill="#5C2A00" />
+          <ellipse cx={O_IN.x + 5} cy={O_IN.y + 5} rx={O_IN.rx - 5} ry={O_IN.ry - 6} fill="#1C0D02" />
+          <g ref={coreRef}>
+            <circle cx="126" cy="196" r="24" fill={`url(#${id('core')})`} />
+            <path d="M131 172 L113 199 H124 L118 220 L139 191 H127 L135 172 Z" fill="#EFFCFF" stroke="#3BC9FF" strokeWidth="2" strokeLinejoin="round" />
+          </g>
+          <path d={RING} fill={`url(#${id('o')})`} fillRule="evenodd" stroke={INK} strokeWidth="3.6" />
+          <path d="M96 199 Q102 224 122 225 Q142 224 148 199" stroke="#FFD98A" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.6" />
+          <path d="M185 118 Q196 170 172 212" stroke={`url(#${id('rim')})`} strokeWidth="5" strokeLinecap="round" fill="none" />
+
+          {/* ...the Z's diagonal in front of the 0, shaded under the chin... */}
+          <path d={poly(Z_DIAGONAL)} fill={`url(#${id('z')})`} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+          <g clipPath={`url(#${id('sash')})`}>
+            <path d="M150 88 L42 196" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" opacity="0.7" transform="translate(9 4)" />
+            <path d="M40 146 Q122 166 204 146" stroke={EDGE} strokeWidth="13" fill="none" opacity="0.38" />
+          </g>
+          {/* the sash joins the bars of the Z again, without a seam */}
+          <path d="M36 214 H72 V244 H36 Z" fill={`url(#${id('z')})`} />
+
+          {/* ...and the top of the 0 (the head) in front of the Z */}
+          <g ref={headRef}>
+            {/* Hair: a crest of lightning */}
+            <g ref={hairRef} className="zer0-hair" stroke="#0B4F86" strokeWidth="3" strokeLinejoin="round">
+              <path d="M98 62 L82 40 L91 41 L78 18 L103 38 L96 38 L114 58 Z" fill={`url(#${id('hair')})`} />
+              <path d="M146 62 L160 41 L152 41 L168 20 L141 37 L148 38 L130 58 Z" fill={`url(#${id('hair')})`} />
+              <path d="M106 60 L112 26 L102 28 L128 -14 L125 14 L138 11 L138 60 Z" fill={`url(#${id('hair')})`} />
+              <path d="M115 22 L121 10" stroke="#FFFFFF" strokeLinecap="round" />
+            </g>
+
+            <g clipPath={`url(#${id('head')})`}>
+              <path d={RING} fill={`url(#${id('o')})`} fillRule="evenodd" stroke={INK} strokeWidth="3.6" />
+              <path d="M185 118 Q196 170 172 212" stroke={`url(#${id('rim')})`} strokeWidth="5" strokeLinecap="round" fill="none" />
+              <path d="M66 104 Q70 66 108 56 Q84 72 77 106 Q71 112 66 104 Z" fill={`url(#${id('gloss')})`} />
+              <ellipse cx="124" cy="57" rx="9" ry="3" fill="#FFFFFF" opacity="0.75" />
+            </g>
+
+            {/* Face */}
+            <g ref={faceRef}>
+              <ellipse cx="76" cy="120" rx="14" ry="9" fill={`url(#${id('blush')})`} />
+              <ellipse cx="168" cy="120" rx="14" ry="9" fill={`url(#${id('blush')})`} />
+              <Eye kind={look.eyes[0]} cx={EYE_L.x} cy={EYE_L.y} uid={uid} eyeRef={eyeL} pupilRef={pupilL} />
+              <Eye kind={look.eyes[1]} cx={EYE_R.x} cy={EYE_R.y} uid={uid} eyeRef={eyeR} pupilRef={pupilR} />
+              <path ref={browL} d={`M${EYE_L.x - 13} ${BROW_Y + 3} Q${EYE_L.x - 1} ${BROW_Y - 6} ${EYE_L.x + 12} ${BROW_Y + 1}`} stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none" />
+              <path ref={browR} d={`M${EYE_R.x - 12} ${BROW_Y + 1} Q${EYE_R.x + 1} ${BROW_Y - 6} ${EYE_R.x + 13} ${BROW_Y + 3}`} stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none" />
+
+              <path
+                ref={mouthRef}
+                d={restMouth('grin').d}
+                fill="#6B0F24"
+                stroke={INK}
+                strokeWidth="3.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <g ref={insideRef} clipPath={`url(#${id('mouth')})`}>
+                <rect x={MOUTH.x - 26} y={MOUTH.y - 6} width="52" height="10" rx="3" fill="#FFFFFF" />
+                <ellipse ref={tongueRef} cx={MOUTH.x} cy={MOUTH.y + 14} rx="11" ry="7" fill="#FF6F8E" />
+              </g>
+            </g>
+          </g>
+
+          {/* Arms and gloves (in front, so gestures always read clearly) */}
           <path ref={armLInk} {...limbInk} />
           <path ref={armRInk} {...limbInk} />
           <path ref={armL} {...limbFill} />
           <path ref={armR} {...limbFill} />
-
-          {/* The Z, with a 3D edge */}
-          <path d={poly(Z_POINTS)} fill={Z_DEEP} stroke={INK} strokeWidth="4" strokeLinejoin="round" transform="translate(7 7)" />
-          <path d={poly(Z_POINTS)} fill={`url(#${id('z')})`} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-          <path d="M46 42 L196 42" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.65" />
-
-          {/* The 0, interlocked: behind the Z's diagonal... */}
-          <path d={RING} fill={`url(#${id('o')})`} fillRule="evenodd" stroke={INK} strokeWidth="4" />
-          <path d="M70 170 Q66 120 92 82" stroke="#FFF1C9" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
-
-          {/* ...the Z's diagonal in front of the 0... */}
-          <path d={poly(Z_DIAGONAL)} fill={`url(#${id('z')})`} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-
-          {/* ...and the top of the 0 (the head) in front of the Z */}
-          <g ref={headRef}>
-            <g clipPath={`url(#${id('head')})`}>
-              <path d={RING} fill={`url(#${id('o')})`} fillRule="evenodd" stroke={INK} strokeWidth="4" />
-              <path d="M84 96 Q90 72 112 62" stroke="#FFF1C9" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.85" />
-            </g>
-
-            {/* Hair made of lightning: three bolts sticking up */}
-            <g ref={hairRef} className="zer0-hair">
-              <path
-                d="M92 66 L94 46 L88 47 L90 26 L100 46 L95 46 L100 64 Z"
-                fill={SPARK}
-                stroke={INK}
-                strokeWidth="3"
-                strokeLinejoin="round"
-                transform="rotate(-18 96 64)"
-              />
-              <path
-                d="M146 64 L151 46 L146 46 L156 26 L158 47 L152 47 L154 66 Z"
-                fill={SPARK}
-                stroke={INK}
-                strokeWidth="3"
-                strokeLinejoin="round"
-                transform="rotate(18 150 64)"
-              />
-              <path
-                d="M112 62 L124 30 L116 30 L134 -6 L130 22 L140 22 L128 62 Z"
-                fill={SPARK}
-                stroke={INK}
-                strokeWidth="3.4"
-                strokeLinejoin="round"
-              />
-              <path d="M124 26 L130 12" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.9" />
-            </g>
-
-            {/* Face */}
-            <path ref={browL} d={`M${EYE_L.x - 12} ${BROW_Y + 3} Q${EYE_L.x} ${BROW_Y - 5} ${EYE_L.x + 12} ${BROW_Y + 3}`} stroke={INK} strokeWidth="4.4" strokeLinecap="round" fill="none" />
-            <path ref={browR} d={`M${EYE_R.x - 12} ${BROW_Y + 3} Q${EYE_R.x} ${BROW_Y - 5} ${EYE_R.x + 12} ${BROW_Y + 3}`} stroke={INK} strokeWidth="4.4" strokeLinecap="round" fill="none" />
-            <Eye kind={look.eyes[0]} cx={EYE_L.x} cy={EYE_L.y} eyeRef={eyeL} pupilRef={pupilL} />
-            <Eye kind={look.eyes[1]} cx={EYE_R.x} cy={EYE_R.y} eyeRef={eyeR} pupilRef={pupilR} />
-
-            <path
-              ref={mouthRef}
-              d={restMouth('grin').d}
-              fill="#5A1020"
-              stroke={INK}
-              strokeWidth="3.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <g ref={insideRef} clipPath={`url(#${id('mouth')})`}>
-              <rect x={MOUTH.x - 26} y={MOUTH.y - 6} width="52" height="8" rx="2" fill="#FFFFFF" />
-              <ellipse ref={tongueRef} cx={MOUTH.x} cy={MOUTH.y + 14} rx="11" ry="7" fill="#FF6F8E" />
-            </g>
-          </g>
-
-          {/* Gloves (in front) */}
-          <Glove gRef={gloveL} />
-          <Glove gRef={gloveR} thumbsUp={look.pose === 'thumbs'} />
+          <Glove gRef={gloveL} hand={handL} />
+          <Glove gRef={gloveR} hand={handR} />
 
           {/* Electricity crackling around the edges */}
           {Array.from({ length: 6 }, (_, i) => (

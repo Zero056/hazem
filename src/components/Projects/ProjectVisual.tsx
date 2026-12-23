@@ -712,6 +712,77 @@ function Copilot() {
   )
 }
 
+/** Business Radar: a sweep that finds risks, each with its evidence. */
+function Radar() {
+  const reduced = usePrefersReducedMotion()
+  const blips = [
+    { x: 236, y: 84, label: 'OVERDUE INVOICE', tone: '#FFB21F', lx: 272, ly: 64 },
+    { x: 148, y: 104, label: 'LOW STOCK', tone: '#3BC9FF', lx: 36, ly: 76 },
+    { x: 226, y: 178, label: 'CASH GAP', tone: '#FF5D6C', lx: 280, ly: 190 },
+  ]
+  return (
+    <g>
+      {[34, 66, 98].map((r) => (
+        <circle key={r} cx="200" cy="130" r={r} fill="none" stroke="rgba(59,201,255,0.22)" />
+      ))}
+      <path d="M102 130 H298 M200 32 V228" stroke="rgba(59,201,255,0.14)" />
+      <g>
+        <path d="M200 130 L200 32 A98 98 0 0 1 284.9 81 Z" fill="rgba(59,201,255,0.16)" />
+        <path d="M200 130 L284.9 81" stroke="#8BE0FF" strokeWidth="1.6" />
+        {reduced ? null : (
+          <animateTransform attributeName="transform" type="rotate" from="0 200 130" to="360 200 130" dur="6s" repeatCount="indefinite" />
+        )}
+      </g>
+      <circle cx="200" cy="130" r="4" fill="#EAFBFF" />
+      {blips.map((b) => (
+        <g key={b.label}>
+          <path d={`M${b.x} ${b.y} L${b.lx < 200 ? b.lx + 84 : b.lx} ${b.ly + 11}`} stroke={b.tone} strokeOpacity="0.45" strokeDasharray="3 3" />
+          <circle cx={b.x} cy={b.y} r="9" fill={b.tone} opacity="0.2" />
+          <circle cx={b.x} cy={b.y} r="3.6" fill={b.tone} />
+          <rect x={b.lx} y={b.ly} width="84" height="22" rx="6" fill="rgba(11,13,19,0.94)" stroke={b.tone} strokeOpacity="0.5" />
+          <text x={b.lx + 42} y={b.ly + 14} textAnchor="middle" fontSize="7" fontFamily="'JetBrains Mono', monospace" fill="#F5F5F7">
+            {b.label}
+          </text>
+        </g>
+      ))}
+    </g>
+  )
+}
+
+/** Ascend: the climbing line of its app icon, from today up to the vision. */
+function Ascend() {
+  const steps = [
+    { x: 70, y: 202, label: 'TODAY' },
+    { x: 160, y: 158, label: 'WEEK' },
+    { x: 236, y: 158, label: 'YEAR' },
+  ]
+  const line = 'M44 202 H112 L148 158 H232 L312 62'
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={line} stroke="rgba(245,245,247,0.16)" strokeWidth="3" transform="translate(18 26)" />
+      <path d={line} stroke="rgba(245,245,247,0.09)" strokeWidth="3" transform="translate(30 46)" />
+      <motion.path
+        d={line}
+        stroke="#E0337F"
+        strokeWidth="13"
+        initial={{ pathLength: 0 }}
+        whileInView={{ pathLength: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+      />
+      <circle cx="318" cy="55" r="17" fill="#0a0c11" stroke="#F5F5F7" strokeWidth="8" />
+      {steps.map((s) => (
+        <text key={s.label} x={s.x} y={s.y - 16} fontSize="8.5" letterSpacing="1.2" fontFamily="'JetBrains Mono', monospace" fill="rgba(245,245,247,0.72)">
+          {s.label}
+        </text>
+      ))}
+      <text x="286" y="30" textAnchor="end" fontSize="8.5" letterSpacing="1.2" fontFamily="'JetBrains Mono', monospace" fill="#F5F5F7">
+        FIVE-YEAR VISION
+      </text>
+    </g>
+  )
+}
+
 export default function ProjectVisual({
   variant,
   image,
@@ -757,6 +828,8 @@ export default function ProjectVisual({
         {variant === 'ticket' ? <Ticket /> : null}
         {variant === 'fleet' ? <Fleet /> : null}
         {variant === 'ocr' ? <Ocr /> : null}
+        {variant === 'radar' ? <Radar /> : null}
+        {variant === 'ascend' ? <Ascend /> : null}
         {variant === 'copilot' ? <Copilot /> : null}
         {variant === 'LogisticsCopilot' ? <LogisticsCopilot /> : null}
       </svg>

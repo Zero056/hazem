@@ -25,6 +25,8 @@ const TOOLKIT = [
   'Frappe Framework',
   'ERPNext',
   'JavaScript',
+  'TypeScript',
+  'Flutter',
   'MariaDB',
   'SQL',
   'REST APIs',

@@ -142,13 +142,21 @@ export const skillGroups: SkillGroup[] = [
   {
     id: 'frontend',
     index: '03',
-    name: 'Frontend Development',
+    name: 'Frontend & Mobile',
     icon: 'frontend',
     blurb: 'Interfaces that make complex forms feel obvious.',
     items: [
       {
         name: 'JavaScript',
         description: 'Client scripts, form behaviour and interactive workflows.',
+      },
+      {
+        name: 'TypeScript & React',
+        description: 'Typed web interfaces, like this site.',
+      },
+      {
+        name: 'Flutter & Capacitor',
+        description: 'Android apps that work offline.',
       },
     ],
   },
@@ -579,6 +587,8 @@ export const frappePillars: FrappePillar[] = [
 export type Product = {
   id: string
   index: string
+  /** 'erp' = Frappe / ERPNext apps, 'apps' = mobile and web apps beyond ERP. */
+  group: 'erp' | 'apps'
   title: string
   kind: string
   status: string
@@ -587,9 +597,13 @@ export type Product = {
   stack: string[]
   repo: string | null
   /** One of the built-in generated visuals, or omit when using `image`. */
-  visual: 'modular' | 'ticket' | 'fleet' | 'ocr' | 'copilot' | 'LogisticsCopilot'
+  visual: 'modular' | 'ticket' | 'fleet' | 'ocr' | 'copilot' | 'LogisticsCopilot' | 'radar' | 'ascend'
   /** Optional real screenshot: file placed in `public/`, e.g. 'projects/app.png'. */
   image?: string | null
+  /** How the screenshot is framed on an app card. Defaults to 'phone'. */
+  frame?: 'phone' | 'browser'
+  /** The app's own colour, used to tint its card. */
+  accent?: string
   /** Renders the large featured card. Only one project should set this. */
   featured?: boolean
 }
@@ -597,10 +611,10 @@ export type Product = {
 /**
  * ── ADD A NEW PROJECT ────────────────────────────────────────────────
  * 1. Copy the template below to the end of the `products` array.
- * 2. Give it a unique `id` and the next `index` ('06', '07', …).
- * 3. `visual` must be one of: modular | ticket | fleet | ocr | copilot
+ * 2. Give it a unique `id` and the next `index` ('17', '18', …).
+ * 3. `visual` must be one of: modular | ticket | fleet | ocr | copilot | radar | ascend
  * 4. Optional real screenshot: put the file in `public/projects/` and add
- *    `image: 'projects/my-screenshot.png'`.
+ *    `image: 'projects/my-screenshot.webp'` (phone shots: 520 × 780).
  * 5. Add `featured: true` to exactly one project (the large card).
  * 6. `statusTone` must be: active | concept | research
  *
@@ -609,7 +623,8 @@ export type Product = {
  *   // ── copy ──
  *   {
  *     id: 'my-new-project',
- *     index: '06',
+ *     index: '17',
+ *     group: 'apps', // or 'erp'
  *     title: 'My New Project',
  *     kind: 'Frappe Application',
  *     status: 'Under development',
@@ -625,6 +640,7 @@ export const products: Product[] = [
   {
     id: 'zero-touch',
     index: '01',
+    group: 'erp',
     title: 'Zero Touch',
     kind: 'Frappe / ERPNext app',
     status: 'Under development',
@@ -639,6 +655,7 @@ export const products: Product[] = [
   {
     id: 'support-hub',
     index: '02',
+    group: 'erp',
     title: 'Support Hub',
     kind: 'Frappe app',
     status: 'Under development',
@@ -652,6 +669,7 @@ export const products: Product[] = [
   {
     id: 'customer-portal',
     index: '03',
+    group: 'erp',
     title: 'Customer Portal',
     kind: 'Frappe app',
     status: 'Under development',
@@ -665,6 +683,7 @@ export const products: Product[] = [
   {
     id: 'business-radar',
     index: '04',
+    group: 'erp',
     title: 'Business Radar',
     kind: 'Frappe / ERPNext app',
     status: 'Phase 1 in progress',
@@ -673,7 +692,199 @@ export const products: Product[] = [
       'Monitors an ERPNext site for operational and financial risks, explains each alert with evidence, and proposes actions for a person to approve. ERPNext stays the source of truth, every query respects permissions, and AI is optional.',
     stack: ['Frappe v15', 'ERPNext v15', 'Python', 'MariaDB'],
     repo: 'https://github.com/Zero056/business_radar',
-    visual: 'copilot',
+    visual: 'radar',
+  },
+  /* ---- Apps beyond ERP ---- */
+  {
+    id: 'ascend',
+    index: '05',
+    group: 'apps',
+    title: 'Ascend',
+    kind: "Mobile app + Frappe backend",
+    status: "Under development",
+    statusTone: 'active',
+    description:
+      "A personal growth system that connects a five-year vision to today's work. It plans up to three results that fit your free time, tracks what you really did, and works fully offline. An optional Frappe server adds sync and an AI mentor.",
+    stack: ['React Native', 'Expo', 'TypeScript', 'SQLite', 'Frappe'],
+    repo: null,
+    accent: '#E0337F',
+    visual: 'ascend',
+  },
+  {
+    id: 'tirehub',
+    index: '06',
+    group: 'apps',
+    title: 'TireHub',
+    kind: "Two mobile apps on ERPNext",
+    status: "Version 1.1",
+    statusTone: 'active',
+    description:
+      "A pair of Flutter apps for ordering tires. Customers find their size, order, pay and follow the delivery. Drivers get their tasks, then record photos, a signature and the cash collected. Both run on an ERPNext backend.",
+    stack: ['Flutter', 'Riverpod', 'Firebase Messaging', 'ERPNext API'],
+    repo: 'https://github.com/Zero056/tirehub_driver',
+    accent: '#FFC629',
+    visual: 'fleet',
+  },
+  {
+    id: 'speakup',
+    index: '07',
+    group: 'apps',
+    title: 'SpeakUp',
+    kind: "Language learning app",
+    status: "Version 1.1",
+    statusTone: 'active',
+    description:
+      "Speaking practice for Arabic speakers learning English, Spanish, Dutch or Turkish. You say the sentence, and the app shows which words were understood. It has role plays, a four-week course and a spoken final exam.",
+    stack: ['JavaScript', 'Capacitor', 'Speech recognition', 'Android'],
+    repo: null,
+    accent: '#2540DB',
+    visual: 'modular',
+    image: 'projects/speakup.webp',
+  },
+  {
+    id: 'pmp-path',
+    index: '08',
+    group: 'apps',
+    title: 'PMP Path',
+    kind: "Exam study app",
+    status: "Working app",
+    statusTone: 'active',
+    description:
+      "An Arabic-first study app for the PMP exam that switches to English with one tap. It has lessons for all 26 official tasks, 164 original questions, timed mock exams and 17 interactive labs, all offline.",
+    stack: ['JavaScript', 'Capacitor', 'Android'],
+    repo: null,
+    accent: '#FFC933',
+    visual: 'modular',
+    image: 'projects/pmp-path.webp',
+  },
+  {
+    id: 'carcare',
+    index: '09',
+    group: 'apps',
+    title: 'CarCare',
+    kind: "Car maintenance app",
+    status: "Version 1.0",
+    statusTone: 'active',
+    description:
+      "Reminds you about oil, tires, insurance and license before they are due. It learns how far you drive each day and estimates the date, and it keeps the full service history and its cost on your phone.",
+    stack: ['TypeScript', 'Vite', 'Capacitor', 'Android'],
+    repo: null,
+    accent: '#7DB8EA',
+    visual: 'modular',
+    image: 'projects/carcare.webp',
+  },
+  {
+    id: 'clipforge',
+    index: '10',
+    group: 'apps',
+    title: 'ClipForge',
+    kind: "Browser video editor",
+    status: "Working app",
+    statusTone: 'active',
+    description:
+      "A video editor that runs in the browser and is served by Frappe. Trim and split on a timeline, add transitions, animated text and music, apply one effect to many photos at once, and export up to 1080p.",
+    stack: ['JavaScript', 'Frappe', 'Python', 'Claude API'],
+    repo: null,
+    accent: '#FF4F5E',
+    visual: 'modular',
+    image: 'projects/clipforge.webp',
+    frame: 'browser',
+  },
+  {
+    id: 'freelancepilot',
+    index: '11',
+    group: 'apps',
+    title: 'FreelancePilot',
+    kind: "Freelance business app",
+    status: "Working app",
+    statusTone: 'active',
+    description:
+      "Clients, projects, time, invoices and expenses for freelancers, without an account or a server. Tracked time turns into invoice lines, with part payments, overdue status and PDF output.",
+    stack: ['JavaScript', 'Java', 'Capacitor', 'Android'],
+    repo: null,
+    accent: '#F0B429',
+    visual: 'modular',
+    image: 'projects/freelancepilot.webp',
+  },
+  {
+    id: 'freelance-log',
+    index: '12',
+    group: 'apps',
+    title: 'Freelance Log',
+    kind: "Time tracking app",
+    status: "Version 1.0",
+    statusTone: 'active',
+    description:
+      "A simple timer for freelance tasks and subtasks. It builds a daily timesheet, shares it as a file for Excel, and prices finished work at the hourly rate. Time that was billed is locked, so it is never billed twice.",
+    stack: ['TypeScript', 'Vite', 'Capacitor', 'Android'],
+    repo: null,
+    accent: '#1B8A66',
+    visual: 'modular',
+    image: 'projects/freelance-log.webp',
+  },
+  {
+    id: 'my-plan',
+    index: '13',
+    group: 'apps',
+    title: 'MyPlan',
+    kind: "Meal and budget planner",
+    status: "Version 1.1",
+    statusTone: 'active',
+    description:
+      "Plans the week’s meals, then builds the shopping list and checks it against your budget. It also turns plain Arabic notes, such as a call tomorrow at five, into tasks with reminders.",
+    stack: ['JavaScript', 'Capacitor', 'Android'],
+    repo: null,
+    accent: '#8A4FB0',
+    visual: 'modular',
+    image: 'projects/my-plan.webp',
+  },
+  {
+    id: 'dolaby',
+    index: '14',
+    group: 'apps',
+    title: 'Dolaby',
+    kind: "Personal stylist app",
+    status: "Version 1.1",
+    statusTone: 'active',
+    description:
+      "Photograph your clothes, and the app reads their colors and suggests outfits that match the occasion and the weather. It also reminds you when everyday items need replacing. Photos never leave the phone.",
+    stack: ['Flutter', 'Dart', 'Android'],
+    repo: null,
+    accent: '#5B8DEF',
+    visual: 'modular',
+    image: 'projects/dolaby.webp',
+  },
+  {
+    id: 'pocket-budget',
+    index: '15',
+    group: 'apps',
+    title: 'Pocket Budget',
+    kind: "Budget app",
+    status: "Working app",
+    statusTone: 'active',
+    description:
+      "Shows what is left to spend this month and how much that is per day. A share of your income goes to each savings goal automatically, and every category can have its own limit.",
+    stack: ['JavaScript', 'Capacitor', 'Android'],
+    repo: null,
+    accent: '#14B8A6',
+    visual: 'modular',
+    image: 'projects/pocket-budget.webp',
+  },
+  {
+    id: 'life-manager',
+    index: '16',
+    group: 'apps',
+    title: 'Life Manager',
+    kind: "Single-file web app",
+    status: "Working app",
+    statusTone: 'active',
+    description:
+      "Money, tasks, habits and courses in a single HTML file, with nothing to install. It handles accounts in Egyptian pounds, Saudi riyals and US dollars, with transfers between them.",
+    stack: ['JavaScript', 'HTML', 'CSS'],
+    repo: null,
+    accent: '#6D7BFF',
+    visual: 'modular',
+    image: 'projects/life-manager.webp',
   },
 ]
 
@@ -753,9 +964,9 @@ export const voiceTour = {
     {
       section: 'projects',
       label: 'My work',
-      text: `Here's what I'm building: ${listOf(products.map((p) => p.title))}. ${
+      text: `Here's what I'm building on Frappe: ${listOf(products.filter((p) => p.group === 'erp').map((p) => p.title))}. ${
         products.find((p) => p.featured)?.title ?? products[0].title
-      } is ${lowerFirst((products.find((p) => p.featured) ?? products[0]).description)} Click any project and I'll tell you about it.`,
+      } is ${lowerFirst((products.find((p) => p.featured) ?? products[0]).description)} Beyond ERP, I also build mobile and web apps: ${listOf(products.filter((p) => p.group === 'apps').map((p) => p.title))}. Click any project and I'll tell you about it.`,
     },
     {
       section: 'systems',
@@ -843,7 +1054,7 @@ export const introStory: StoryChapter[] = [
     )}.`,
     stats: [
       { value: enterpriseSystems.length, label: 'Enterprise systems' },
-      { value: products.length, label: 'Products in motion' },
+      { value: products.length, label: 'Apps of my own' },
       { value: skillGroups.reduce((n, g) => n + g.items.length, 0), label: 'Core technologies' },
     ],
   },
@@ -912,13 +1123,17 @@ export const ui = {
   },
   projects: {
     label: 'Product Development',
-    title: ['Applications &', 'product ideas.'],
+    title: ['Products &', 'apps I build.'],
     description:
-      "My own Frappe apps and early product ideas, kept separate from the client systems above.",
-    note: "The concept projects are ideas I'm exploring. Their status is shown honestly, and none of them is presented as finished.",
+      "My own products: Frappe apps for business, and mobile and web apps for everyday life. They are separate from the client systems above.",
+    note: "Each project shows its real status. The app screenshots come from the apps themselves, filled with sample data.",
     stack: 'Stack',
     viewRepo: 'View repository',
-    private: 'Repository not public',
+    private: 'Private repository',
+    groups: {
+      erp: ['Frappe & ERPNext', 'Business apps'],
+      apps: ['Beyond ERP', 'Mobile & web apps'],
+    },
   },
   process: {
     label: 'Approach',

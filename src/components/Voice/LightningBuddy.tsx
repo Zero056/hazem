@@ -81,8 +81,8 @@ export default function LightningBuddy({ ready, busy, onClick, bubble, invite, p
       const mobile = vw < 768 || coarse
       // Rest on the side the text doesn't start from (left in Arabic, right in English).
       const rtl = document.documentElement.dir === 'rtl'
-      const inset = mobile ? 50 : 96
-      const home = { x: rtl ? inset : vw - inset, y: vh - (mobile ? 120 : 150) }
+      const inset = mobile ? 42 : 96
+      const home = { x: rtl ? inset : vw - inset, y: vh - (mobile ? 74 : 150) }
       const anchor = getAnchor()
       if (anchor) {
         if (mobile) return home
@@ -112,7 +112,7 @@ export default function LightningBuddy({ ready, busy, onClick, bubble, invite, p
       const vw = window.innerWidth
       const vh = window.innerHeight
       const mobile = vw < 768 || coarse
-      const scale = mobile ? 0.72 : 1
+      const scale = mobile ? 0.58 : 1
       const anchor = getAnchor()
       if (anchor !== lastAnchor) {
         lastAnchor = anchor
@@ -238,8 +238,8 @@ export default function LightningBuddy({ ready, busy, onClick, bubble, invite, p
     const arrive = window.setTimeout(() => {
       const vw = window.innerWidth
       const vh = window.innerHeight
-      const inset = vw < 768 ? 50 : 96
-      strike(document.documentElement.dir === 'rtl' ? inset : vw - inset, vh - (vw < 768 ? 120 : 150))
+      const inset = vw < 768 ? 42 : 96
+      strike(document.documentElement.dir === 'rtl' ? inset : vw - inset, vh - (vw < 768 ? 74 : 150))
     }, 900)
 
     frame = requestAnimationFrame(loop)
