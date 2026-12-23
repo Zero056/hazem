@@ -3,6 +3,7 @@ import { products, ui, type Product } from '../../data/portfolio'
 import SectionHeading from '../animations/SectionHeading'
 import Reveal from '../animations/Reveal'
 import ProjectVisual from './ProjectVisual'
+import DemoVideo from './DemoVideo'
 
 const DOT: Record<Product['statusTone'], string> = {
   active: 'bg-accent',
@@ -99,6 +100,7 @@ function Featured({ product }: { product: Product }) {
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-white/[0.07] pt-5 lg:mt-auto">
+            <DemoVideo product={product} />
             <RepoLink product={product} />
           </div>
         </div>
@@ -137,7 +139,8 @@ function ProjectCard({ product }: { product: Product }) {
 
         <div className="mt-auto pt-5">
           <Stack items={product.stack} />
-          <div className="mt-4 border-t border-white/[0.07] pt-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+            <DemoVideo product={product} />
             <RepoLink product={product} small />
           </div>
         </div>
@@ -195,7 +198,8 @@ function AppCard({ product }: { product: Product }) {
         <p className="mt-3 text-[13px] leading-relaxed text-muted">{product.description}</p>
         <div className="mt-auto pt-5">
           <Stack items={product.stack} />
-          <div className="mt-4 border-t border-white/[0.07] pt-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+            <DemoVideo product={product} />
             <RepoLink product={product} small />
           </div>
         </div>

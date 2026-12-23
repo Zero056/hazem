@@ -600,6 +600,8 @@ export type Product = {
   visual: 'modular' | 'ticket' | 'fleet' | 'ocr' | 'copilot' | 'LogisticsCopilot' | 'radar' | 'ascend'
   /** Optional real screenshot: file placed in `public/`, e.g. 'projects/app.png'. */
   image?: string | null
+  /** Optional demo recording in `public/`, e.g. 'projects/video/app.mp4'. */
+  video?: string
   /** How the screenshot is framed on an app card. Defaults to 'phone'. */
   frame?: 'phone' | 'browser'
   /** The app's own colour, used to tint its card. */
@@ -649,6 +651,7 @@ export const products: Product[] = [
       'Turns uploaded documents (PDFs, scans, images, audio) into ERPNext draft documents. It reads Arabic and English, matches fields and links to your records, and lets a person review everything before anything is created. It never submits on its own.',
     stack: ['Frappe v15', 'Python', 'OCR (Tesseract)', 'faster-whisper', 'MariaDB'],
     repo: 'https://github.com/Zero056/Zero-Touch',
+    video: 'projects/video/zero-touch.mp4',
     visual: 'ocr',
     featured: true,
   },
@@ -664,6 +667,7 @@ export const products: Product[] = [
       'A customer support platform: tickets, messages, calls, teams and agent skills, hold reasons and an audit trail, with a tenant registry so one hub can serve many customers.',
     stack: ['Frappe v15', 'Python', 'REST APIs', 'MariaDB'],
     repo: 'https://github.com/Zero056/support_hub',
+    video: 'projects/video/support-hub.mp4',
     visual: 'ticket',
   },
   {
@@ -678,6 +682,7 @@ export const products: Product[] = [
       "The customer-facing side of Support Hub. It installs on the customer's own Frappe server as a thin portal and talks to Support Hub through signed HMAC requests, so no support data or vendor logic lives on their server.",
     stack: ['Frappe v15', 'Python', 'JavaScript', 'HMAC-signed API'],
     repo: 'https://github.com/Zero056/customer_portal',
+    video: 'projects/video/customer-portal.mp4',
     visual: 'modular',
   },
   {
@@ -692,6 +697,7 @@ export const products: Product[] = [
       'Monitors an ERPNext site for operational and financial risks, explains each alert with evidence, and proposes actions for a person to approve. ERPNext stays the source of truth, every query respects permissions, and AI is optional.',
     stack: ['Frappe v15', 'ERPNext v15', 'Python', 'MariaDB'],
     repo: 'https://github.com/Zero056/business_radar',
+    video: 'projects/video/business-radar.mp4',
     visual: 'radar',
   },
   /* ---- Apps beyond ERP ---- */
@@ -708,6 +714,7 @@ export const products: Product[] = [
     stack: ['React Native', 'Expo', 'TypeScript', 'SQLite', 'Frappe'],
     repo: null,
     accent: '#E0337F',
+    video: 'projects/video/ascend.mp4',
     visual: 'ascend',
   },
   {
@@ -723,6 +730,7 @@ export const products: Product[] = [
     stack: ['Flutter', 'Riverpod', 'Firebase Messaging', 'ERPNext API'],
     repo: 'https://github.com/Zero056/tirehub_driver',
     accent: '#FFC629',
+    video: 'projects/video/tirehub.mp4',
     visual: 'fleet',
   },
   {
@@ -740,6 +748,7 @@ export const products: Product[] = [
     accent: '#2540DB',
     visual: 'modular',
     image: 'projects/speakup.webp',
+    video: 'projects/video/speakup.mp4',
   },
   {
     id: 'pmp-path',
@@ -756,6 +765,7 @@ export const products: Product[] = [
     accent: '#FFC933',
     visual: 'modular',
     image: 'projects/pmp-path.webp',
+    video: 'projects/video/pmp-path.mp4',
   },
   {
     id: 'carcare',
@@ -772,6 +782,7 @@ export const products: Product[] = [
     accent: '#7DB8EA',
     visual: 'modular',
     image: 'projects/carcare.webp',
+    video: 'projects/video/carcare.mp4',
   },
   {
     id: 'clipforge',
@@ -788,6 +799,7 @@ export const products: Product[] = [
     accent: '#FF4F5E',
     visual: 'modular',
     image: 'projects/clipforge.webp',
+    video: 'projects/video/clipforge.mp4',
     frame: 'browser',
   },
   {
@@ -805,6 +817,7 @@ export const products: Product[] = [
     accent: '#F0B429',
     visual: 'modular',
     image: 'projects/freelancepilot.webp',
+    video: 'projects/video/freelancepilot.mp4',
   },
   {
     id: 'freelance-log',
@@ -821,6 +834,7 @@ export const products: Product[] = [
     accent: '#1B8A66',
     visual: 'modular',
     image: 'projects/freelance-log.webp',
+    video: 'projects/video/freelance-log.mp4',
   },
   {
     id: 'my-plan',
@@ -837,6 +851,7 @@ export const products: Product[] = [
     accent: '#8A4FB0',
     visual: 'modular',
     image: 'projects/my-plan.webp',
+    video: 'projects/video/my-plan.mp4',
   },
   {
     id: 'dolaby',
@@ -853,6 +868,7 @@ export const products: Product[] = [
     accent: '#5B8DEF',
     visual: 'modular',
     image: 'projects/dolaby.webp',
+    video: 'projects/video/dolaby.mp4',
   },
   {
     id: 'pocket-budget',
@@ -869,6 +885,7 @@ export const products: Product[] = [
     accent: '#14B8A6',
     visual: 'modular',
     image: 'projects/pocket-budget.webp',
+    video: 'projects/video/pocket-budget.mp4',
   },
   {
     id: 'life-manager',
@@ -885,6 +902,7 @@ export const products: Product[] = [
     accent: '#6D7BFF',
     visual: 'modular',
     image: 'projects/life-manager.webp',
+    video: 'projects/video/life-manager.mp4',
   },
 ]
 
@@ -1129,6 +1147,8 @@ export const ui = {
     note: "Each project shows its real status. The app screenshots come from the apps themselves, filled with sample data.",
     stack: 'Stack',
     viewRepo: 'View repository',
+    watchDemo: 'Watch demo',
+    closeDemo: 'Close',
     private: 'Private repository',
     groups: {
       erp: ['Frappe & ERPNext', 'Business apps'],

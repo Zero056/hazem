@@ -35,7 +35,7 @@ This is the personal portfolio of **Hazem Sharaf**, a Frappe & ERPNext developer
 - **How he works:** understand → architect → engineer → integrate → deliver.
 - **How to reach him:** email, phone (Egypt and Saudi Arabia), GitHub and LinkedIn.
 
-No customer names, company names, user counts or financial results are claimed, and every project is shown with its real status. App screenshots use sample data.
+No customer names, company names, user counts or financial results are claimed, and every project is shown with its real status. App screenshots and demo videos use sample data.
 
 ---
 
@@ -77,7 +77,7 @@ All text lives in two files. Components never hard-code copy:
 | `src/data/content.en.ts` | English: profile, systems, projects, skills, intro story, voice tour, interface text |
 | `src/data/content.ar.ts` | Arabic: the same structure, one-to-one |
 
-To add a project, follow the template above `products` in `content.en.ts`, add the same entry in `content.ar.ts`, and put its screenshot in `public/projects/`.
+To add a project, follow the template above `products` in `content.en.ts`, add the same entry in `content.ar.ts`, and put its screenshot in `public/projects/`. A demo recording is optional: put an MP4 in `public/projects/video/` and set `video`; the card then shows a **Watch demo** button.
 
 What the character says is built from this content. Edit a description and the voice says the new version.
 
