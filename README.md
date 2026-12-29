@@ -85,6 +85,13 @@ What the character says is built from this content. Edit a description and the v
 - **Guided tour after the intro:** `voiceTour.segments`
 - **Start screen and buttons:** `ui.gate`, `ui.buddy`, and the rest of `ui`
 
+### The lightning portrait
+
+The welcome screen opens with Hazem's portrait, made of about 31,000 pieces of lightning that gather from a cloud and turn toward the pointer. It is built from a photo by `scripts/make_portrait.py` (the steps are at the top of the file), which writes `public/portrait.bin`. The photo itself is not in this repository.
+
+- **New photo:** run the script again and adjust `CROP`, `FACE` and `DETAILS` to the new picture.
+- **Colours and movement:** `src/lib/portrait.ts`
+
 ### Use your own voice
 
 Browser voices differ (Microsoft Edge has the most natural English and Arabic voices). To use real recordings instead, put one file per tour line in `public/voice/` and set `audio: 'voice/01-projects.mp3'` on that segment. The character will lip-sync to your recording.

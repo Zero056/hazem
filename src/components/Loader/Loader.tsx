@@ -10,6 +10,7 @@ import ZeroMark from '../Voice/ZeroMark'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
 import { useLang } from '../../i18n'
 import LightningFigure, { newDrive } from '../Voice/LightningFigure'
+import LightningPortrait from './LightningPortrait'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -53,7 +54,8 @@ function Typed({ text, delay = 0, className = '' }: { text: string; delay?: numb
 }
 
 /**
- * The welcome gate, hosted by Zer0, the site's guide:
+ * The welcome gate: Hazem's portrait made of lightning, with Zer0, the site's
+ * guide, as the host:
  *  1. it waves and says hi, with a Start button;
  *  2. the visitor picks English or العربية;
  *  3. they choose the narrated intro or exploring on their own.
@@ -69,6 +71,9 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   const withVoice = useRef(false)
   const drive = useRef(newDrive('happy'))
   const moodTimer = useRef(0)
+  const faceRef = useRef<HTMLDivElement>(null)
+  const surge = useRef(0)
+  const [figureScale] = useState(() => (window.matchMedia('(min-width: 640px)').matches ? 0.62 : 0.36))
 
   const feel = (mood: Mood, ms?: number, then: Mood = 'neutral') => {
     window.clearTimeout(moodTimer.current)
@@ -141,6 +146,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   const boom = (event: React.MouseEvent, big = false) => {
     strikeRef.current(event.clientX, event.clientY, big)
     setFlash((n) => n + 1)
+    surge.current = big ? 1 : 0.7
   }
 
   /* ---------- steps ---------- */
@@ -244,6 +250,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
       />
       <div className="pointer-events-none fixed inset-0 grid-bg opacity-[0.18] edge-fade-b" />
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 h-full w-full" />
+      <LightningPortrait anchor={faceRef} surge={surge} />
       <AnimatePresence>
         {flash ? (
           <motion.div
@@ -257,7 +264,18 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
         ) : null}
       </AnimatePresence>
 
-      <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-10 text-center">
+      <div
+        dir="ltr"
+        className="relative mx-auto flex min-h-full w-full max-w-[1720px] flex-1 flex-col items-center justify-center px-5 py-6 text-center lg:flex-row lg:gap-6 lg:px-10"
+      >
+        {/* The lightning portrait is drawn over this box */}
+        <div
+          ref={faceRef}
+          role="img"
+          aria-label="Hazem Sharaf · حازم شرف"
+          className={`aspect-square shrink-0 lg:w-[min(52vw,88svh)] ${step === 'mode' ? 'w-[min(94vw,33svh)]' : 'w-[min(94vw,42svh)]'}`}
+        />
+        <div dir={ui.dir} className="flex w-full max-w-2xl flex-col items-center lg:min-w-0 lg:flex-1">
         <p className="eyebrow flex items-center gap-2">
           <Zap size={12} className="electric-flicker fill-accent/40 text-accent" />
           Hazem Sharaf <span className="text-white/20">·</span>
@@ -265,15 +283,15 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
         </p>
 
         {/* The host: Zer0, the site's guide, with a speech bubble */}
-        <div className="mt-6 flex w-full flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-6">
-          <div className="gate-in-drop flex flex-col items-center">
-            <LightningFigure drive={drive} scale={0.78} />
-            <ZeroMark className="mt-4 text-2xl" withArabic />
+        <div dir="ltr" className="mt-4 flex w-full flex-row items-center justify-center gap-3 sm:mt-6 sm:gap-6">
+          <div className="gate-in-drop flex shrink-0 flex-col items-center">
+            <LightningFigure drive={drive} scale={figureScale} />
+            <ZeroMark className="mt-3 text-base sm:text-2xl" withArabic />
           </div>
 
           <motion.div
             key={step}
-            className={`glass relative max-w-sm rounded-2xl px-5 py-4 text-start shadow-card sm:min-w-[300px] ${step === 'hello' ? 'gate-in' : ''}`}
+            className={`glass relative max-w-sm rounded-2xl px-5 py-4 text-start shadow-card sm:min-w-[260px] ${step === 'hello' ? 'gate-in' : ''}`}
             style={step === 'hello' ? { animationDelay: '0.6s' } : undefined}
             initial={step === 'hello' ? false : { opacity: 0, scale: 0.9, x: -10 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
@@ -281,13 +299,13 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
           >
             <span
               aria-hidden
-              className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-l border-t border-[var(--edge)] bg-[rgba(16,19,27,0.85)] sm:-left-2 sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0 sm:border-b sm:border-t-0"
+              className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 border-b border-l border-[var(--edge)] bg-[rgba(16,19,27,0.85)]"
             />
             {bubble}
           </motion.div>
         </div>
 
-        <div className="mt-9 w-full">
+        <div className="mt-6 w-full sm:mt-9">
           <AnimatePresence mode="wait">
             {step === 'hello' ? (
               <motion.div
@@ -311,7 +329,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
             ) : step === 'lang' ? (
               <motion.div
                 key="lang"
-                className="mx-auto grid max-w-xl gap-3 sm:grid-cols-2"
+                className="mx-auto grid max-w-xl gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16, filter: 'blur(6px)' }}
@@ -354,7 +372,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
                 exit={{ opacity: 0, y: -16 }}
                 transition={{ duration: 0.45, ease: EASE }}
               >
-                <div className="mx-auto grid max-w-2xl gap-3 sm:grid-cols-2">
+                <div className="mx-auto grid max-w-2xl gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   <button
                     type="button"
                     onClick={startIntro}
@@ -391,6 +409,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
         </div>
       </div>
     </motion.div>
