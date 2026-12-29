@@ -10,7 +10,7 @@ import ZeroMark from '../Voice/ZeroMark'
 import { createBolt, drawBolt, fitCanvas, type Bolt } from '../../lib/lightning'
 import { useLang } from '../../i18n'
 import LightningFigure, { newDrive } from '../Voice/LightningFigure'
-import LightningPortrait from './LightningPortrait'
+import LightningPortrait from '../Portrait/LightningPortrait'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -250,7 +250,9 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
       />
       <div className="pointer-events-none fixed inset-0 grid-bg opacity-[0.18] edge-fade-b" />
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 h-full w-full" />
-      <LightningPortrait anchor={faceRef} surge={surge} />
+      <div className="pointer-events-none fixed inset-0">
+        <LightningPortrait anchor={faceRef} surge={surge} />
+      </div>
       <AnimatePresence>
         {flash ? (
           <motion.div

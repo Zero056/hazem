@@ -134,7 +134,7 @@ void main() {
   // Strands near the pointer get charged.
   vec2 rest = uPlace.xy + vec2(a.x, -a.y) * uPlace.z;
   float near = exp(-pow(distance(rest, uPointer) / (uPlace.z * 0.24), 2.0));
-  float jolt = 0.0035 + near * 0.022 + uSurge * 0.02 + (1.0 - form) * 0.05;
+  float jolt = 0.002 + near * 0.022 + uSurge * 0.02 + (1.0 - form) * 0.05;
 
   vec2 pa = project(a, lightAlong.z, seed, form, jolt);
   vec2 pb = project(b, lightAlong.w, seed, form, jolt);
@@ -155,7 +155,7 @@ void main() {
   float flicker = 0.9 + 0.1 * hash(floor(uTime * 20.0) + seed * 300.0);
 
   float light = mix(lightAlong.x, lightAlong.y, end);
-  float heat = pulse * 0.55 + wave * 0.4 + near * 0.6 + uSurge * 0.55 + landed * 0.35;
+  float heat = pulse * 0.3 + wave * 0.4 + near * 0.6 + uSurge * 0.55 + landed * 0.35;
   float power = light * flicker * (1.0 + heat * 0.9) * mix(0.55, 1.0, form);
 
   // Loose forks only strike now and then.
@@ -169,7 +169,8 @@ void main() {
   float reach = uThick * (1.0 + 0.35 * min(heat, 1.5)) * 3.6;
   vec2 at = mix(pa, pb, end) + dir * (end * 2.0 - 1.0) * 0.4 + vec2(-dir.y, dir.x) * side * reach;
   vSide = side;
-  vLight = power * 1.22;
+  // Strands crowd together when the portrait is small, so each one dims a little.
+  vLight = power * 1.2 * clamp(uPlace.z / 300.0, 0.66, 1.0);
   vHeat = heat;
   gl_Position = vec4(at.x / uSize.x * 2.0 - 1.0, 1.0 - at.y / uSize.y * 2.0, 0.0, 1.0);
   // Decided per piece, never per corner, or the piece would stretch off screen.
@@ -189,8 +190,8 @@ void main() {
   vec3 deep = vec3(0.22, 0.40, 1.0);
   vec3 cyan = vec3(0.23, 0.79, 1.0);
   vec3 hot = vec3(0.88, 0.98, 1.0);
-  vec3 tint = mix(deep, cyan, smoothstep(0.03, 0.4, vLight));
-  tint = mix(tint, hot, clamp(smoothstep(0.5, 1.15, vLight) * 0.75 + vHeat * 0.3, 0.0, 1.0));
+  vec3 tint = mix(deep, cyan, smoothstep(0.02, 0.24, vLight));
+  tint = mix(tint, hot, clamp(smoothstep(0.28, 0.8, vLight) * 0.75 + vHeat * 0.3, 0.0, 1.0));
   vec3 c = tint * core * vLight * 0.95 + mix(deep, cyan, 0.6) * glow * vLight;
   color = vec4(c, max(c.r, max(c.g, c.b)));
 }`
@@ -206,16 +207,22 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   return shader
 }
 
-function glPainter(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, portrait: Portrait): PortraitPainter {
+function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram()
   if (!program) throw new Error('portrait: no program')
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX))
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT))
+  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vertex))
+  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragment))
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'portrait: link')
-  gl.useProgram(program)
+  return { program, at: (name: string) => gl.getUniformLocation(program, name) }
+}
 
+function glPainter(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, portrait: Portrait): PortraitPainter {
+  const strands = link(gl, VERTEX, FRAGMENT)
+
+  const shape = gl.createVertexArray()
   const buffer = gl.createBuffer()
+  gl.bindVertexArray(shape)
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   gl.bufferData(gl.ARRAY_BUFFER, portrait.data, gl.STATIC_DRAW)
   const layout: [number, number][] = [[3, 0], [3, 3], [4, 6], [2, 10]]
@@ -226,15 +233,17 @@ function glPainter(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, portra
   })
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE)
-  const uniform = (name: string) => gl.getUniformLocation(program, name)
+
+  gl.useProgram(strands.program)
   const at = {
-    size: uniform('uSize'), place: uniform('uPlace'), turn: uniform('uTurn'), pointer: uniform('uPointer'),
-    time: uniform('uTime'), surge: uniform('uSurge'), thick: uniform('uThick'),
+    size: strands.at('uSize'), place: strands.at('uPlace'), turn: strands.at('uTurn'), pointer: strands.at('uPointer'),
+    time: strands.at('uTime'), surge: strands.at('uSurge'), thick: strands.at('uThick'),
   }
 
   return {
     draw(f) {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      // Drawn above screen resolution: hair-thin strands need it to stay smooth.
+      const ratio = Math.min((window.devicePixelRatio || 1) * 1.5, 2)
       const w = Math.round(f.width * ratio)
       const h = Math.round(f.height * ratio)
       if (canvas.width !== w || canvas.height !== h) {
@@ -249,12 +258,13 @@ function glPainter(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, portra
       gl.uniform2f(at.pointer, f.pointerX, f.pointerY)
       gl.uniform1f(at.time, f.time)
       gl.uniform1f(at.surge, f.surge)
-      gl.uniform1f(at.thick, Math.max(0.34, f.radius / 640))
+      gl.uniform1f(at.thick, Math.max(0.24, f.radius / 1050))
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, portrait.pieces)
     },
     dispose() {
       gl.deleteBuffer(buffer)
-      gl.deleteProgram(program)
+      gl.deleteVertexArray(shape)
+      gl.deleteProgram(strands.program)
     },
   }
 }

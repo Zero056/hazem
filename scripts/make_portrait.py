@@ -11,8 +11,8 @@ Thousands of jagged strands are traced along the features of the face. Each one
 is placed where the picture still needs light, so together they add up to the
 photo's own tones: the likeness comes from the photo and nothing is redrawn.
 
-Writes public/portrait.bin, which src/lib/portrait.ts reads. The photo itself is
-never published.
+Writes public/portrait.bin, which src/lib/portrait.ts reads. It holds only the
+strands; no part of the photo is published.
 
 Requires:  pip install numpy opencv-python-headless
 """
@@ -30,7 +30,7 @@ N = 1528                # working resolution (4x the crop)
 FACE = (325, 305)       # centre of the face in the photo
 # Eyes and smile, in photo pixels: (x, y, half width, half height). Finer strands here.
 DETAILS = [(297, 287, 19, 11), (353, 288, 19, 11), (325, 345, 31, 13)]
-SEGMENTS = 62000        # line pieces to spend on the portrait
+SEGMENTS = 95000        # line pieces to spend on the portrait
 ARCS = 90               # forks that jump off the outline
 rng = np.random.default_rng(7)
 
@@ -70,15 +70,17 @@ for cx, cy, hw, hh in DETAILS:
 lum = crop(rgb[:, :, 1] * 0.7 + rgb[:, :, 2] * 0.2 + rgb[:, :, 0] * 0.1)
 mask = np.clip(crop(mask_src), 0, 1)
 lum = np.clip(lum, 0, 1)
-fine = lum - blur(lum, 3.2 * S)
-tone = lum + fine * (1.15 * face + 0.9 * (1 - face))
-face_t = np.clip((tone - 0.09) / 0.62, 0, 1.15) ** 1.55 * 0.82
-face_t = face_t * (1 + 0.45 * fine_area)
-cloth_t = np.clip((tone - 0.08) / 0.8, 0, 1) ** 1.15 * 0.55
+fine = lum - blur(lum, 2.2 * S)
+tone = lum + fine * (0.8 * face + 0.7 * (1 - face))
+face_t = np.clip((tone - 0.05) / 0.72, 0, 1.1) ** 1.4 * 0.9
+face_t = face_t * (1 + 0.2 * fine_area)
+cloth_t = np.clip((tone - 0.08) / 0.8, 0, 1) ** 1.15 * 0.5
 target = face_t * face + cloth_t * (1 - face)
 inside = blur(mask, 0.6 * S)
 rim = np.clip(1 - np.abs(inside - 0.55) / 0.35, 0, 1) * (mask > 0.3)
-target = np.maximum(target, 0.05 + 0.05 * face) + rim * 0.3
+# Hair and beard are dark, so they get light from their own texture.
+hair = smooth((0.34 - blur(lum, 1.5 * S)) / 0.14) * face
+target = np.maximum(target, 0.05 + 0.07 * face + hair * np.clip(fine * 3.2, 0, 0.42)) + rim * 0.16
 fade = smooth((N * 0.99 - yy) / (N * 0.3)) * smooth(xx / (N * 0.16)) * smooth((N - xx) / (N * 0.16))
 target = np.clip(target, 0, 1.15) * (mask > 0.45) * np.maximum(fade, face)
 
@@ -113,7 +115,7 @@ need = target.astype(np.float32).copy()
 Q = 4
 strands = []
 count = 0
-STAMP = 0.62
+STAMP = 0.27
 
 
 def lay(a, b, amount):
@@ -125,7 +127,7 @@ def lay(a, b, amount):
         return
     buf = np.zeros((d - t, r - l), np.uint8)
     cv2.line(buf, (int((a[0] - l) * 16), int((a[1] - t) * 16)), (int((b[0] - l) * 16), int((b[1] - t) * 16)), 255, 2, cv2.LINE_AA, 4)
-    soft = cv2.GaussianBlur(buf.astype(np.float32) / 255, (13, 13), 2.6)
+    soft = cv2.GaussianBlur(buf.astype(np.float32) / 255, (7, 7), 1.3)
     need[t:d, l:r] -= soft * amount
 
 
@@ -150,7 +152,7 @@ while count < SEGMENTS:
     qi += 1
     on_face = face[int(sy), int(sx)]
     close = fine_area[int(sy), int(sx)] > 0.5
-    step = 3.4 if close else 5.2 if on_face > 0.5 else 9.0
+    step = 3.2 if close else 4.4 if on_face > 0.5 else 7.5
     limit = int(rng.integers(7, 20) if on_face > 0.5 else rng.integers(8, 26))
     halves = []
     for sign in (1, -1):
@@ -179,7 +181,7 @@ while count < SEGMENTS:
     d = np.gradient(p, axis=0)
     nrm = np.stack([-d[:, 1], d[:, 0]], 1) / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-6)
     kick = rng.uniform(0.35, 1, len(p)) * np.where(np.arange(len(p)) % 2, 1, -1) * rng.choice([1, 1, 1, -1], len(p))
-    p += nrm * (kick * step * (0.16 if close else 0.26 if on_face > 0.5 else 0.3))[:, None]
+    p += nrm * (kick * step * (0.14 if close else 0.24 if on_face > 0.5 else 0.3))[:, None]
     p = np.clip(p, 1, N - 2)
     ix = p.astype(int)
     b = np.clip(target[ix[:, 1], ix[:, 0]], 0.1, 1)
