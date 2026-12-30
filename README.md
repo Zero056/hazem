@@ -87,9 +87,9 @@ What the character says is built from this content. Edit a description and the v
 
 ### The lightning portrait
 
-The welcome screen and the first section show Hazem's portrait, made of tens of thousands of pieces of lightning that gather from a cloud and turn toward the pointer. Strands under the pointer fly apart, and a click brings down a bolt with thunder. It is built from a photo by `scripts/make_portrait.py` (the steps are at the top of the file), which writes `public/portrait.bin`. It holds only the strands; the photo is not in this repository.
+The welcome screen and the first section show Hazem's portrait, drawn as a figure in lightning lines that gather from a cloud and turn toward the pointer. Strands under the pointer fly apart, and a click brings down a bolt with thunder. The lines are traced over a photo by `scripts/make_portrait.py` (the steps are at the top of the file), which writes `public/portrait.bin`. It holds only the strands; the photo is not in this repository.
 
-- **New photo:** run the script again and adjust `CROP`, `FACE` and `DETAILS` to the new picture.
+- **New photo:** run the script again and adjust `CROP`, `FACE`, `DETAILS` and `GUIDES` to the new picture.
 - **Colours and movement:** `src/lib/portrait.ts`
 
 ### Use your own voice

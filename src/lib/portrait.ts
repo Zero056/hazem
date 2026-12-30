@@ -1,5 +1,5 @@
 /**
- * The lightning portrait: Hazem's photo rebuilt from thousands of electric
+ * The lightning portrait: Hazem's figure drawn in thousands of electric
  * strands. The strands are traced from the photo by scripts/make_portrait.py;
  * this file loads them and keeps them alive on a WebGL canvas.
  */
@@ -203,7 +203,7 @@ void main() {
   // Scattered strands: most go dark and a few stay as bright arcs, or it all turns white.
   float loose = min(1.0, near + hit * 1.3);
   float restLength = length(b.xy - a.xy) * uPlace.z;
-  power *= mix(1.0, min(1.0, restLength / len) * (hash(seed * 71.0) < 0.3 ? 1.0 : 0.16), loose);
+  power *= mix(1.0, min(1.0, restLength / len) * (hash(seed * 71.0) < 0.6 ? 1.0 : 0.3), loose);
 
   // Loose forks only strike now and then.
   float beat = uTime * 0.42 + seed * 37.0;
