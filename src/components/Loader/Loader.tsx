@@ -149,6 +149,18 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
     surge.current = big ? 1 : 0.7
   }
 
+  // Clicking the portrait or any empty spot calls lightning down onto it.
+  const strikeHere = (event: React.MouseEvent) => {
+    if (leaving || (event.target as Element).closest('a, button')) return
+    ensureSound()
+    zap(1)
+    thunder(0.5)
+    strikeRef.current(event.clientX, event.clientY, true)
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setFlash((n) => n + 1)
+    surge.current = 0.35
+    feel('surprised', 900, 'happy')
+  }
+
   /* ---------- steps ---------- */
 
   const start = (event: React.MouseEvent) => {
@@ -230,6 +242,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   return (
     <motion.div
       data-no-speak
+      onClick={strikeHere}
       className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overflow-x-hidden bg-ink"
       initial={{ y: 0 }}
       animate={leaving ? { y: '-100%' } : { y: 0 }}

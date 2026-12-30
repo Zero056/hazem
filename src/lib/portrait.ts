@@ -83,6 +83,12 @@ export type PortraitFrame = {
   turnY: number
   pointerX: number
   pointerY: number
+  /** 0 to 1: how much the strands under the pointer fly apart. */
+  hover: number
+  /** Where lightning last struck, and how many seconds ago. */
+  strikeX: number
+  strikeY: number
+  strikeAge: number
   /** 0 to 1: how charged it is right now (clicks send a surge through it). */
   surge: number
 }
@@ -96,7 +102,8 @@ layout(location=3) in vec2 seedFork;
 uniform vec2 uSize;
 uniform vec3 uPlace;
 uniform vec2 uTurn;
-uniform vec2 uPointer;
+uniform vec3 uPointer;
+uniform vec3 uStrike;
 uniform float uTime;
 uniform float uSurge;
 uniform float uThick;
@@ -109,6 +116,38 @@ vec3 hash3(float n) { return vec3(hash(n), hash(n + 17.1), hash(n + 41.7)) * 2.0
 
 float easeOut(float t) { return 1.0 - pow(1.0 - t, 4.0); }
 
+// How far a spot is thrown by the last strike: a burst around it, then a ring running outward.
+float blast(vec2 at) {
+  float d = distance(at, uStrike.xy) / uPlace.z;
+  float age = uStrike.z;
+  float burst = exp(-pow(d / 0.3, 2.0)) * smoothstep(0.0, 0.07, age) * exp(-age * 2.6);
+  float ring = exp(-pow((d - age * 1.7) / 0.13, 2.0)) * exp(-age * 2.4) * 0.45;
+  return burst + ring;
+}
+
+float hovered(vec2 at) {
+  return uPointer.z * exp(-pow(distance(at, uPointer.xy) / (uPlace.z * 0.17), 2.0));
+}
+
+// Throws strands apart as loose lightning. Each point depends only on its own place,
+// so a strand stretches into a jagged arc and never breaks.
+vec2 scatter(vec2 at, float along, float seed) {
+  float near = hovered(at);
+  float hit = blast(at);
+  float force = near + hit * 1.5;
+  if (force < 0.004) return at;
+  vec2 away = (at - uPointer.xy) * near + (at - uStrike.xy) * hit;
+  away /= length(away) + uPlace.z * 0.02;
+  vec2 own = hash3(seed * 517.0).xy;
+  float tick = floor(uTime * 16.0 + seed * 7.0);
+  vec2 fine = vec2(hash(tick + along * 83.0 + seed * 211.0), hash(tick * 1.3 + along * 59.0 + seed * 97.0)) - 0.5;
+  // Wide bends along the strand, like the path of a bolt.
+  float knot = floor(along * 4.0);
+  vec2 bend = mix(hash3(seed * 733.0 + knot * 3.1 + tick).xy, hash3(seed * 733.0 + (knot + 1.0) * 3.1 + tick).xy, fract(along * 4.0));
+  vec2 drift = vec2(sin(uTime * 2.1 + seed * 60.0), cos(uTime * 1.7 + seed * 90.0)) * 0.05;
+  return at + (away * 0.15 + own * 0.17 + drift + bend * 0.035 + fine * 0.014) * force * uPlace.z;
+}
+
 vec2 project(vec3 p, float along, float seed, float form, float jolt) {
   // Before it forms, the strand drifts in a wide cloud around its place.
   vec3 cloud = hash3(seed * 913.0) * vec3(2.3, 1.7, 1.5) + hash3(seed * 311.0 + floor(along * 3.0)) * 0.12;
@@ -119,11 +158,13 @@ vec2 project(vec3 p, float along, float seed, float form, float jolt) {
   float tick = floor(uTime * 14.0 + seed * 9.0);
   p.xy += (vec2(hash(tick + along * 57.0 + seed * 131.0), hash(tick * 1.7 + along * 91.0 + seed * 77.0)) - 0.5) * jolt;
 
+  // The photo already has perspective: cancel ours at rest, so only turning shows it.
+  p.xy *= (4.2 - p.z) / 4.2;
   float sx = sin(uTurn.x), cx = cos(uTurn.x), sy = sin(uTurn.y), cy = cos(uTurn.y);
   p = vec3(cx * p.x + sx * p.z, p.y, cx * p.z - sx * p.x);
   p = vec3(p.x, cy * p.y - sy * p.z, cy * p.z + sy * p.y);
   float lens = 4.2 / (4.2 - p.z);
-  return uPlace.xy + vec2(p.x, -p.y) * lens * uPlace.z;
+  return scatter(uPlace.xy + vec2(p.x, -p.y) * lens * uPlace.z, along, seed);
 }
 
 void main() {
@@ -131,10 +172,11 @@ void main() {
   float fork = seedFork.y;
   float form = easeOut(clamp((uTime - 0.15 - seed * 1.0) / 1.7, 0.0, 1.0));
 
-  // Strands near the pointer get charged.
+  // Strands near the pointer or a strike get charged.
   vec2 rest = uPlace.xy + vec2(a.x, -a.y) * uPlace.z;
-  float near = exp(-pow(distance(rest, uPointer) / (uPlace.z * 0.24), 2.0));
-  float jolt = 0.002 + near * 0.022 + uSurge * 0.02 + (1.0 - form) * 0.05;
+  float near = hovered(rest);
+  float hit = blast(rest);
+  float jolt = 0.002 + uSurge * 0.02 + (1.0 - form) * 0.05;
 
   vec2 pa = project(a, lightAlong.z, seed, form, jolt);
   vec2 pb = project(b, lightAlong.w, seed, form, jolt);
@@ -155,8 +197,13 @@ void main() {
   float flicker = 0.9 + 0.1 * hash(floor(uTime * 20.0) + seed * 300.0);
 
   float light = mix(lightAlong.x, lightAlong.y, end);
-  float heat = pulse * 0.3 + wave * 0.4 + near * 0.6 + uSurge * 0.55 + landed * 0.35;
+  float heat = pulse * 0.3 + wave * 0.4 + near * 0.5 + hit * 0.9 + uSurge * 0.55 + landed * 0.35;
   float power = light * flicker * (1.0 + heat * 0.9) * mix(0.55, 1.0, form);
+
+  // Scattered strands: most go dark and a few stay as bright arcs, or it all turns white.
+  float loose = min(1.0, near + hit * 1.3);
+  float restLength = length(b.xy - a.xy) * uPlace.z;
+  power *= mix(1.0, min(1.0, restLength / len) * (hash(seed * 71.0) < 0.3 ? 1.0 : 0.16), loose);
 
   // Loose forks only strike now and then.
   float beat = uTime * 0.42 + seed * 37.0;
@@ -236,7 +283,7 @@ function glPainter(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, portra
 
   gl.useProgram(strands.program)
   const at = {
-    size: strands.at('uSize'), place: strands.at('uPlace'), turn: strands.at('uTurn'), pointer: strands.at('uPointer'),
+    size: strands.at('uSize'), place: strands.at('uPlace'), turn: strands.at('uTurn'), pointer: strands.at('uPointer'), strike: strands.at('uStrike'),
     time: strands.at('uTime'), surge: strands.at('uSurge'), thick: strands.at('uThick'),
   }
 
@@ -255,7 +302,8 @@ function glPainter(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, portra
       gl.uniform2f(at.size, f.width, f.height)
       gl.uniform3f(at.place, f.x, f.y, f.radius)
       gl.uniform2f(at.turn, f.turnX * 0.27, f.turnY * 0.13)
-      gl.uniform2f(at.pointer, f.pointerX, f.pointerY)
+      gl.uniform3f(at.pointer, f.pointerX, f.pointerY, f.hover)
+      gl.uniform3f(at.strike, f.strikeX, f.strikeY, f.strikeAge)
       gl.uniform1f(at.time, f.time)
       gl.uniform1f(at.surge, f.surge)
       gl.uniform1f(at.thick, Math.max(0.24, f.radius / 1050))

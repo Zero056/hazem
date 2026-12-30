@@ -32,6 +32,7 @@ FACE = (325, 305)       # centre of the face in the photo
 DETAILS = [(297, 287, 19, 11), (353, 288, 19, 11), (325, 345, 31, 13)]
 SEGMENTS = 95000        # line pieces to spend on the portrait
 ARCS = 90               # forks that jump off the outline
+SLOPE = 1.15            # steepest depth change allowed, so turning never folds the face
 rng = np.random.default_rng(7)
 
 photo, cut, depth_path, *preview = sys.argv[1:]
@@ -109,6 +110,16 @@ fl, fh = np.percentile(fd[core], [3, 99])
 detail = np.clip((fd - fl) / (fh - fl), 0, 1)
 z = np.where(person, 0.30 * dep + 0.42 * dome + 0.24 * detail * smooth((1.05 - hd) / 0.3), 0.2)
 z = np.clip(blur(z.astype(np.float32), 0.8 * S), 0, 1)
+# Where depth drops too fast (the sides of the face), the far cheek folds over
+# itself when the head turns. Raise those drops into slopes no steeper than SLOPE.
+M = N // 8
+low = cv2.resize(z, (M, M), interpolation=cv2.INTER_AREA)
+my, mx = np.mgrid[0:M, 0:M]
+eased = np.zeros_like(low)
+for r in range(M):
+    for c in range(M):
+        eased = np.maximum(eased, low[r, c] - SLOPE * np.hypot(mx - c, my - r) * 2 / M)
+z = np.clip(cv2.resize(blur(eased, 2.5), (N, N), interpolation=cv2.INTER_CUBIC), 0, 1)
 
 # ---- lay the strands down ----
 need = target.astype(np.float32).copy()

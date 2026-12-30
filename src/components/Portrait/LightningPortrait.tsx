@@ -3,7 +3,8 @@ import { createPainter, loadPortrait, type PortraitPainter } from '../../lib/por
 
 /**
  * Hazem's portrait made of lightning. It gathers out of a cloud of loose
- * strands, turns toward the pointer, and lights up when `surge` is set.
+ * strands and turns toward the pointer. Strands under the pointer fly apart as
+ * loose lightning, a click blows them outward, and `surge` lights it all up.
  * The canvas fills its parent; `anchor` marks where in it the face belongs.
  * It waits for `ready`, and rests while it is off screen.
  */
@@ -31,7 +32,9 @@ export default function LightningPortrait({
     let place: { x: number; y: number; r: number } | null = null
     let turnX = 0
     let turnY = 0
+    let hover = 0
     const pointer = { x: -9999, y: -9999, seen: false }
+    const strike = { x: 0, y: 0, at: -1e9 }
 
     const loop = (now: number) => {
       frame = 0
@@ -64,6 +67,7 @@ export default function LightningPortrait({
       const ease = 1 - Math.exp(-dt * 4)
       turnX += ((still ? 0 : aimX) - turnX) * ease
       turnY += ((still ? 0 : aimY) - turnY) * ease
+      hover += ((pointer.seen && !still ? 1 : 0) - hover) * (1 - Math.exp(-dt * 6))
       if (surge) surge.current *= Math.exp(-dt * 3.2)
 
       painter.draw({
@@ -75,8 +79,12 @@ export default function LightningPortrait({
         time,
         turnX,
         turnY,
-        pointerX: still ? -9999 : px,
-        pointerY: still ? -9999 : py,
+        pointerX: px,
+        pointerY: py,
+        hover,
+        strikeX: strike.x - field.left,
+        strikeY: strike.y - field.top,
+        strikeAge: Math.min((now - strike.at) / 1000, 60),
         surge: still || !surge ? 0 : surge.current,
       })
     }
@@ -96,9 +104,16 @@ export default function LightningPortrait({
     }
     // After a finger lifts, go back to looking around on its own.
     const onUp = (event: PointerEvent) => {
-      if (event.pointerType === 'mouse') return
+      if (event.pointerType !== 'mouse') pointer.seen = false
+    }
+    const onLeave = () => {
       pointer.seen = false
-      pointer.x = pointer.y = -9999
+    }
+    const onClick = (event: MouseEvent) => {
+      if (still || (event.target as Element | null)?.closest('a, button')) return
+      strike.x = event.clientX
+      strike.y = event.clientY
+      strike.at = performance.now()
     }
     const resize = new ResizeObserver(wake)
     if (anchor.current) resize.observe(anchor.current)
@@ -106,6 +121,8 @@ export default function LightningPortrait({
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
+    window.addEventListener('click', onClick)
+    document.documentElement.addEventListener('pointerleave', onLeave)
 
     loadPortrait(`${import.meta.env.BASE_URL}portrait.bin`, abort.signal)
       .then((portrait) => {
@@ -128,6 +145,8 @@ export default function LightningPortrait({
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('click', onClick)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
     }
   }, [anchor, surge, ready])
 

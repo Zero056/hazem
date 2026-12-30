@@ -315,6 +315,7 @@ export default function Hero({ ready }: { ready: boolean }) {
             {/* The lightning portrait is drawn over this box */}
             <div
               ref={faceRef}
+              id="portrait"
               role="img"
               aria-label="Hazem Sharaf · حازم شرف"
               className="relative left-1/2 aspect-square w-[min(118%,86svh)] -translate-x-1/2"

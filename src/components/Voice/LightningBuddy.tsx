@@ -98,6 +98,15 @@ export default function LightningBuddy({ ready, busy, onClick, bubble, invite, p
         return { x, y: clamp(r.top + 110, 160, vh - 170) }
       }
       if (!mobile && pointer.x >= 0 && !reduced) {
+        // The visitor is playing with the portrait: stay in the corner, out of the way.
+        const face = document.getElementById('portrait')?.getBoundingClientRect()
+        if (
+          face &&
+          !hoverRef.current &&
+          pointer.x > face.left && pointer.x < face.right && pointer.y > face.top && pointer.y < face.bottom
+        ) {
+          return home
+        }
         // A companion: hover near the visitor's cursor, but hold still when
         // they come close (so they can click it).
         const near = Math.hypot(pointer.x - st.x, pointer.y - st.y) < 140
